@@ -1,0 +1,29 @@
+# Python / R local environments
+.venv/
+__pycache__/
+*.pyc
+renv/library/
+renv/local/
+renv/cellar/
+renv/lock/
+renv/python/
+renv/sandbox/
+renv/staging/
+
+# Local IDE, OS, and agent scratch state
+.DS_Store
+.vscode/
+.ua/
+
+# LaTeX build artifacts and TikZ QA scratch renders
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+tikz/*.aux
+tikz/*.log
+tikz/*.png
+tikz/*-visual-qa.json
