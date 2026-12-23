@@ -7,10 +7,10 @@ Tóm tắt kết quả chính cho quyết định định giá và thiết kế 
 | Hạng mục | Kết quả kiểm chứng | Ghi chú thực thi |
 |---|---|---|
 | Dữ liệu và chia tập | 205 xe, 0 giá trị thiếu, 197 nhóm đặc trưng `X` tách biệt | 164 training (80%), 41 validation (20%), không trùng `X` giữa hai tập |
-| Mô hình OLS giải thích (Yêu cầu 3-6) | Selected OLS (`tier_factor_8`, raw, AIC, 17 biến / 27 tham số) | CV RMSE \$2,229; Holdout RMSE \$2,658 (`R2 = 0.874`); trượt cả 3 kiểm định giả định cổ điển |
-| Mô hình cải tiến tốt nhất (Yêu cầu 7) | Leak-Free Ensemble (40% Hierarchical LME + 30% GAM-Gamma + 30% RF-Physics) | CV RMSE \$1,917 (`-14.0%` so với OLS); Holdout RMSE \$2,365 (`R2 = 0.900`, xếp hạng #1/10) |
-| Mô hình giải thích sửa giả định (Yêu cầu 7) | Hierarchical LME (`log(price) ~ log(X) + 1|carCompany`, không hardcode tier) | Vượt cả 3 kiểm định (`SW p = 0.57`, `Hetero p = 0.19`, `RESET p = 0.37`); Holdout MAE thấp nhất (\$1,499) |
-| Khoảng dự báo 95% | OOF Log-Conformal PI so với Parametric Raw OLS PI | Độ phủ CV tăng từ 91.5% lên 95.7%; độ phủ holdout 92.7% (38/41) với bề rộng trung vị hẹp hơn 28.9% (\$5,032 vs \$7,080) |
+| Mô hình OLS giải thích (Yêu cầu 3-6) | Selected OLS (`tier_factor_8`, raw, AIC, 17 biến / 27 tham số) | CV RMSE 2,229; Holdout RMSE 2,658 (`R2 = 0.874`); trượt cả 3 kiểm định giả định cổ điển |
+| Mô hình cải tiến tốt nhất (Yêu cầu 7) | Leak-Free Ensemble (40% Hierarchical LME + 30% GAM-Gamma + 30% RF-Physics) | CV RMSE 1,917 (`-14.0%` so với OLS); Holdout RMSE 2,365 (`R2 = 0.900`, xếp hạng #1/10) |
+| Mô hình giải thích sửa giả định (Yêu cầu 7) | Hierarchical LME (`log(price) ~ log(X) + 1|carCompany`, không hardcode tier) | Vượt cả 3 kiểm định (`SW p = 0.57`, `Hetero p = 0.19`, `RESET p = 0.37`); Holdout MAE thấp nhất (1,499) |
+| Khoảng dự báo 95% | OOF Log-Conformal PI so với Parametric Raw OLS PI | Độ phủ CV tăng từ 91.5% lên 95.7%; độ phủ holdout 92.7% (38/41) với bề rộng trung vị hẹp hơn 28.9% (5,032 vs 7,080) |
 
 ## 1. Khám phá dữ liệu và tiền xử lý
 
@@ -23,10 +23,10 @@ Script tiền xử lý [00_preprocess.py](00_preprocess.py) làm sạch `data/Ca
 
 Phân tích khám phá trên riêng tập huấn luyện (`n = 164`) cho thấy 4 đặc điểm chi phối toàn bộ thiết kế mô hình:
 
-1. Biến mục tiêu `price` lệch phải mạnh (trung vị \$10,647, trung bình \$13,382, biên độ \$5,151 đến \$45,400), trong khi `log(price)` đối xứng hơn nhiều.
+1. Biến mục tiêu `price` lệch phải mạnh (trung vị 10,647, trung bình 13,382, biên độ 5,151 đến 45,400), trong khi `log(price)` đối xứng hơn nhiều.
 2. Bốn biến kỹ thuật lõi (`enginesize`, `curbweight`, `horsepower`, `carwidth`) tương quan dương rất chặt với `price` (`r = 0.75` đến `0.88`) và gắn liền với nhóm kích thước khung gầm (`carlength`, `wheelbase`), báo hiệu đa cộng tuyến nghiêm trọng nếu chạy hồi quy tuyến tính thô.
 3. Biến `fueltype` và `compressionratio` gần như tách đôi tuyệt đối: toàn bộ xe diesel có tỉ số nén 21.0 đến 23.0, còn xe xăng nằm trong 7.0 đến 11.5.
-4. Dữ liệu có 8 cặp xe giống hệt nhau trên toàn bộ 24 biến dự báo nhưng giá bán chênh từ \$900 đến \$3,300 (ví dụ Jaguar `car_ID` 48 và 49 chênh \$3,300; Alfa Romeo `car_ID` 1 và 2 chênh \$3,005). Phần chênh lệch này xuất phát từ trang bị nội thất/trim không có trong bảng dữ liệu.
+4. Dữ liệu có 8 cặp xe giống hệt nhau trên toàn bộ 24 biến dự báo nhưng giá bán chênh từ 900 đến 3,300 (ví dụ Jaguar `car_ID` 48 và 49 chênh 3,300; Alfa Romeo `car_ID` 1 và 2 chênh 3,005). Phần chênh lệch này xuất phát từ trang bị nội thất/trim không có trong bảng dữ liệu.
 
 ![Phân phối giá xe trên thang gốc và thang log](figures/price_distribution.png)
 
@@ -56,7 +56,7 @@ Script [01_model_selection.R](01_model_selection.R) so sánh lưới 18 cấu h�
 | Engine-size OLS (1 biến đơn) | baseline | raw | 3,884 | 2,858 | 0.769 | 2 |
 | Mean baseline | baseline | raw | 8,096 | 5,977 | -0.004 | 1 |
 
-Trong nhóm OLS giải thích, quy tắc chọn mô hình ưu tiên dung sai 2% RMSE thực hành và chọn mô hình gọn nhất (`choose_ols`), chốt `Selected OLS | tier_factor_8 | raw | AIC`. Khi khớp trên đủ 164 xe huấn luyện, mô hình giữ 17 biến (27 tham số kể cả hệ số chặn), đạt `R2 = 0.9653`, `Adjusted R2 = 0.9588`, sai số chuẩn phần dư `sigma = $1,646`.
+Trong nhóm OLS giải thích, quy tắc chọn mô hình ưu tiên dung sai 2% RMSE thực hành và chọn mô hình gọn nhất (`choose_ols`), chốt `Selected OLS | tier_factor_8 | raw | AIC`. Khi khớp trên đủ 164 xe huấn luyện, mô hình giữ 17 biến (27 tham số kể cả hệ số chặn), đạt `R2 = 0.9653`, `Adjusted R2 = 0.9588`, sai số chuẩn phần dư `sigma = 1,646`.
 
 ## 4. Kiểm tra các giả định của mô hình OLS
 
@@ -65,14 +65,14 @@ Kiểm tra trực tiếp trên tập huấn luyện (`n = 164`, xem `results/bas
 | Kiểm định giả định | Thống kê | p-value | Kết luận ở mức 5% | Nguyên nhân gốc |
 |---|---:|---:|---|---|
 | Shapiro-Wilk (phân phối chuẩn phần dư) | 0.9829 | 0.0409 | Không đạt | Đuôi phải nặng ở nhóm xe sang (`Buick #75`, `Mazda #66`) |
-| Breusch-Pagan (phương sai đồng nhất) | 42.89 | 0.0198 | Không đạt | Sai số giãn hình quạt theo mức giá (phương sai tăng mạnh ở xe >\$25,000) |
+| Breusch-Pagan (phương sai đồng nhất) | 42.89 | 0.0198 | Không đạt | Sai số giãn hình quạt theo mức giá (phương sai tăng mạnh ở xe >25,000) |
 | Ramsey RESET (dạng hàm tuyến tính) | 11.68 | 0.000021 | Không đạt | Giá xe tăng theo quy luật nhân (multiplicative) theo khối lượng và dung tích máy |
 
 Ngoài 3 kiểm định trên, chỉ số GVIF xác nhận đa cộng tuyến nghiêm trọng ở hai cụm biến:
 
 1. Cụm nhiên liệu và tỉ số nén: `fueltype` có `GVIF = 89.25` (`adjusted_GVIF = 9.45`), `compressionratio` có `GVIF = 79.66` (`adjusted_GVIF = 8.93`).
 2. Cụm kích thước và công suất: `enginesize` (`VIF = 30.45`), `curbweight` (`VIF = 22.39`), `horsepower` (`VIF = 14.56`), `carlength` (`VIF = 10.98`). Đa cộng tuyến khiến `horsepower` chuyển dấu âm (`-16.6`, `HC3 p = 0.379`) dù tương quan đơn trên tập huấn luyện với giá là `+0.83`.
-3. Quan sát ảnh hưởng mạnh: 3 điểm có Cook's distance lớn nhất là `car_ID 75` (Buick \$45,400, Cook = 0.233, studentized = +3.51), `car_ID 18` (BMW \$36,880, Cook = 0.095) và `car_ID 50` (Jaguar V12 326 cu.in, leverage = 0.633). Tuy nhiên phân tích nhạy cảm bằng hồi quy bền vững `MASS::rlm` và thử bỏ 3 nhóm Cook cao nhất vẫn giữ nguyên dấu của các biến lõi (`enginesize`, `carwidth`, `curbweight`, `brand_tier`).
+3. Quan sát ảnh hưởng mạnh: 3 điểm có Cook's distance lớn nhất là `car_ID 75` (Buick 45,400, Cook = 0.233, studentized = +3.51), `car_ID 18` (BMW 36,880, Cook = 0.095) và `car_ID 50` (Jaguar V12 326 cu.in, leverage = 0.633). Tuy nhiên phân tích nhạy cảm bằng hồi quy bền vững `MASS::rlm` và thử bỏ 3 nhóm Cook cao nhất vẫn giữ nguyên dấu của các biến lõi (`enginesize`, `carwidth`, `curbweight`, `brand_tier`).
 
 Vì phương sai sai số thay đổi, toàn bộ suy diễn thống kê cho Baseline OLS trong báo cáo này dùng sai số chuẩn bền vững HC3 (`sandwich::vcovHC`) và kiểm tra thêm sai số chuẩn gom cụm theo hãng (`vcovCL`).
 
@@ -99,9 +99,9 @@ Bảng tổng hợp dưới đây đặt toàn bộ mô hình Baseline (Yêu c�
 
 Ba kết quả đáng chú ý khi mở khóa tập validation:
 
-1. Baseline Ridge CV Champion (`tier_factor_8`, log) giảm phong độ mạnh nhất khi ra ngoài mẫu: từ \$1,953 trên CV tăng lên \$2,799 trên holdout (`+43%`). Lý do là phân tầng `brand_tier` hardcode và việc mũ hóa dự báo log trên đuôi cao gây dự báo thiếu mạnh ở nhóm xe sang.
-2. Phân tích sai số theo 3 phân khúc giá trên holdout (`results/req7_holdout_segments.csv`) cho thấy sai số lớn nhất tập trung ở phân khúc giá cao (`n = 15`, MAE \$2,615 đến \$2,780, thiên lệch dự báo thấp từ -\$2,158 đến -\$2,522), chủ yếu do hai ca ngoại lệ hiếm: `car_ID 17` (BMW sedan 3,380 lb giá thực \$41,315, mọi mô hình chỉ dự báo \$28,130 đến \$31,788) và `car_ID 67` (Mazda sedan diesel 2,700 lb giá \$18,344, mọi mô hình dự báo \$10,579 đến \$11,586).
-3. Ở phân khúc phổ thông (`n = 14`) và trung cấp (`n = 12`), các mô hình cải tiến cắt giảm MAE rất rõ: Hierarchical LME kéo MAE phân khúc phổ thông từ \$694 xuống \$536 (`-22.8%`), và Leak-Free Ensemble kéo MAE phân khúc trung cấp từ \$1,444 xuống \$1,052 (`-27.2%`).
+1. Baseline Ridge CV Champion (`tier_factor_8`, log) giảm phong độ mạnh nhất khi ra ngoài mẫu: từ 1,953 trên CV tăng lên 2,799 trên holdout (`+43%`). Lý do là phân tầng `brand_tier` hardcode và việc mũ hóa dự báo log trên đuôi cao gây dự báo thiếu mạnh ở nhóm xe sang.
+2. Phân tích sai số theo 3 phân khúc giá trên holdout (`results/req7_holdout_segments.csv`) cho thấy sai số lớn nhất tập trung ở phân khúc giá cao (`n = 15`, MAE 2,615 đến 2,780, thiên lệch dự báo thấp từ -2,158 đến -2,522), chủ yếu do hai ca ngoại lệ hiếm: `car_ID 17` (BMW sedan 3,380 lb giá thực 41,315, mọi mô hình chỉ dự báo 28,130 đến 31,788) và `car_ID 67` (Mazda sedan diesel 2,700 lb giá 18,344, mọi mô hình dự báo 10,579 đến 11,586).
+3. Ở phân khúc phổ thông (`n = 14`) và trung cấp (`n = 12`), các mô hình cải tiến cắt giảm MAE rất rõ: Hierarchical LME kéo MAE phân khúc phổ thông từ 694 xuống 536 (`-22.8%`), và Leak-Free Ensemble kéo MAE phân khúc trung cấp từ 1,444 xuống 1,052 (`-27.2%`).
 
 ![So sánh giá thực tế và giá dự báo trên 41 xe validation](figures/holdout_predictions.png)
 
@@ -110,9 +110,9 @@ Ba kết quả đáng chú ý khi mở khóa tập validation:
 Kết hợp kiểm định Wald bền vững HC3 của Baseline OLS (`results/baseline_term_evidence.csv`) với hệ số đàn hồi log-log và kiểm chứng 200 lần cluster-bootstrap của Hierarchical LME (`results/req7_bootstrap_stability.csv`) tách bạch đâu là đòn bẩy định giá thực sự và đâu là ảo giác do đa cộng tuyến:
 
 1. Bốn biến cốt lõi có ổn định dấu 97.5% đến 100% và khoảng tin cậy bootstrap 95% loại trừ 0 hoàn toàn:
-   - `carwidth` (chiều rộng thân xe): độ đàn hồi `+2.47` trên thang log (tăng 1% bề rộng, tương đương khoảng 0.65 inch, đi cùng mức giá cao hơn trung bình 2.5% khi giữ nguyên trọng lượng và hãng; trong OLS thô mỗi +1 inch ứng với `+$793`, `HC3 p = 0.0004`). Chiều rộng phản ánh phân khúc khung gầm (compact, midsize, full-size).
-   - `curbweight` (trọng lượng không tải): độ đàn hồi `+1.02` (xe nặng hơn 10% có giá cao hơn khoảng 10.2%, ổn định 100%; trong OLS thô mỗi +100 lb ứng với `+$401`, `HC3 p = 0.031`).
-   - `enginelocation = rear` (động cơ đặt sau, đặc trưng Porsche 911): tăng khoảng `+57%` giá (`+0.451` log, ổn định 100%; trong OLS thô `+$7,634`, `HC3 p = 0.007`).
+   - `carwidth` (chiều rộng thân xe): độ đàn hồi `+2.47` trên thang log (tăng 1% bề rộng, tương đương khoảng 0.65 inch, đi cùng mức giá cao hơn trung bình 2.5% khi giữ nguyên trọng lượng và hãng; trong OLS thô mỗi +1 inch ứng với `+793`, `HC3 p = 0.0004`). Chiều rộng phản ánh phân khúc khung gầm (compact, midsize, full-size).
+   - `curbweight` (trọng lượng không tải): độ đàn hồi `+1.02` (xe nặng hơn 10% có giá cao hơn khoảng 10.2%, ổn định 100%; trong OLS thô mỗi +100 lb ứng với `+401`, `HC3 p = 0.031`).
+   - `enginelocation = rear` (động cơ đặt sau, đặc trưng Porsche 911): tăng khoảng `+57%` giá (`+0.451` log, ổn định 100%; trong OLS thô `+7,634`, `HC3 p = 0.007`).
    - `carbody`: so với sedan, wagon rẻ hơn khoảng `7.8%` (`-0.082` log, ổn định 99%) và hatchback rẻ hơn khoảng `4.9%` (`-0.050` log, ổn định 97.5%).
 2. Nhóm tín hiệu kỹ thuật thứ cấp (ổn định dấu 90% đến 96%): tăng áp `turbo` (`+10.4%`), phun xăng đa điểm `mpfi` (`+7.3%`), vòng tua cực đại `peakrpm` (dương), và `stroke` (âm, động cơ hành trình ngắn thiên về hiệu năng có giá cao hơn).
 3. Ảo giác đa cộng tuyến: sau khi kiểm soát trọng lượng (`curbweight`), chiều rộng (`carwidth`), dung tích máy (`enginesize`) và hãng xe, riêng `horsepower` (ổn định dấu chỉ 55%) và mức tiêu thụ nhiên liệu `fuel_gpm` (59%) không còn tạo ra chênh lệch giá độc lập. Nói cách khác, thị trường Mỹ định giá theo kích cỡ phân khúc khung gầm và đẳng cấp hệ truyền động, thay vì trả thêm riêng cho con số mã lực hay MPG trên giấy.
@@ -120,9 +120,9 @@ Kết hợp kiểm định Wald bền vững HC3 của Baseline OLS (`results/ba
 
 Đề xuất chiến lược sản phẩm và định giá cho Geely-Auto khi vào thị trường Hoa Kỳ:
 
-1. Định vị mở màn ở phân khúc sedan cỡ trung bản tăng áp (`Midsize Turbo Sedan`: rộng ~66.8 inch, nặng ~2,750 lb, động cơ 140 cu.in, phun xăng `mpfi`, tăng áp `turbo`). Phân khúc này tối ưu điểm rơi giá trị (MSRP mục tiêu \$13,856 nếu định vị thương hiệu giá trị hoặc \$15,573 ở vị thế trung tính), tránh cạnh tranh trực diện vào vùng thương hiệu chiếm 20-36% phụ phí như BMW hay Porsche.
+1. Định vị mở màn ở phân khúc sedan cỡ trung bản tăng áp (`Midsize Turbo Sedan`: rộng ~66.8 inch, nặng ~2,750 lb, động cơ 140 cu.in, phun xăng `mpfi`, tăng áp `turbo`). Phân khúc này tối ưu điểm rơi giá trị (MSRP mục tiêu 13,856 nếu định vị thương hiệu giá trị hoặc 15,573 ở vị thế trung tính), tránh cạnh tranh trực diện vào vùng thương hiệu chiếm 20-36% phụ phí như BMW hay Porsche.
 2. Ưu tiên ngân sách thiết kế vào chiều rộng khung gầm (`carwidth`), độ hoàn thiện thân vỏ sedan và cấu hình `mpfi + turbo` thay vì chạy đua tăng mã lực thuần túy trên một khung gầm hẹp.
-3. Không dùng kiểu dáng `hatchback` hay `wagon` làm sản phẩm chủ lực ở phân khúc trên \$14,000 vì thị trường Mỹ chiết khấu 5-8% so với sedan cùng cấu hình kỹ thuật.
+3. Không dùng kiểu dáng `hatchback` hay `wagon` làm sản phẩm chủ lực ở phân khúc trên 14,000 vì thị trường Mỹ chiết khấu 5-8% so với sedan cùng cấu hình kỹ thuật.
 4. Tách bài toán định giá thành hai tầng: giá sàn phần cứng (dự báo bằng mô hình brand-free hoặc LME ở mức `brand = 0`) cộng chiết khấu thâm nhập thị trường giai đoạn đầu (`-8%` đến `-12%`, tương đương chiến lược thâm nhập của Toyota/Subaru/Mitsubishi trong dữ liệu lịch sử).
 
 ## 7. Cải tiến nâng cao và kiểm chứng định lượng
@@ -131,7 +131,7 @@ Phần này giải quyết 5 điểm nghẽn cấu trúc của pipeline chuẩn,
 
 ### 7.1 Chứng minh sàn nhiễu bất khả kháng (Aleatoric noise floor)
 
-Từ 8 cặp xe trùng khớp 100% trên cả 24 biến dự báo trong tập huấn luyện (`results/req7_noise_floor_pairs.csv`), phương sai nội nhóm cho thấy sàn nhiễu ngẫu nhiên bất khả kháng là **\$1,393 RMSE** (tương đương **9.55% sai số tương đối theo thang log**). Không có mô hình nào chỉ dùng 24 biến này có thể vượt qua ranh giới đó một cách bền vững. Mức `CV RMSLE = 13.0%` và `Holdout RMSLE = 14.6%` của Leak-Free Ensemble chứng tỏ mô hình đã khai thác phần lớn tín hiệu có thể học được.
+Từ 8 cặp xe trùng khớp 100% trên cả 24 biến dự báo trong tập huấn luyện (`results/req7_noise_floor_pairs.csv`), phương sai nội nhóm cho thấy sàn nhiễu ngẫu nhiên bất khả kháng là **1,393 RMSE** (tương đương **9.55% sai số tương đối theo thang log**). Không có mô hình nào chỉ dùng 24 biến này có thể vượt qua ranh giới đó một cách bền vững. Mức `CV RMSLE = 13.0%` và `Holdout RMSLE = 14.6%` của Leak-Free Ensemble chứng tỏ mô hình đã khai thác phần lớn tín hiệu có thể học được.
 
 ### 7.2 Khắc phục rò rỉ `brand_tier` và phân rã giá trị thương hiệu bằng Hierarchical LME
 
@@ -148,9 +148,9 @@ Trong pipeline chuẩn, `brand_tier()` phân nhóm thủ công 22 hãng thành `
 
 Kết hợp trọng số cố định (không tối ưu trên holdout) của 3 họ mô hình bổ trợ nhau, hoàn toàn không dùng `brand_tier`: **40% Hierarchical LME** (hiệu chỉnh co cụm Empirical Bayes cho 22 hãng) + **30% Hierarchical GAM-Gamma** (`mgcv::gam`, hàm liên kết log, spline mượt cho `curbweight`, `enginesize`, `horsepower` và `s(carCompany, bs="re")`) + **30% Random Forest với tỉ số vật lý** (`power_to_weight`, `specific_output`):
 
-1. Trên **5x3 Group-Aware CV (492 lượt đánh giá)**: Leak-Free Ensemble đạt **RMSE \$1,917, MAE \$1,324, R2 = 0.944, RMSLE = 0.130**, giảm **-\$312 RMSE (-14.0%)** và **-\$269 MAE (-16.9%)** so với Baseline OLS (\$2,229 / \$1,593), đồng thời vượt cả Baseline Ridge có hardcode `brand_tier` (\$1,953 / \$1,411).
-2. Trên **41 xe Validation Holdout giữ khóa**: 5 mô hình Yêu cầu 7 chiếm trọn 5 vị trí dẫn đầu. Leak-Free Ensemble đứng #1 với **RMSE \$2,365, MAE \$1,508, R2 = 0.900** (giảm **-\$292 RMSE / -11.0%** so với Baseline OLS \$2,658, và giảm **-\$434 RMSE / -15.5%** so với Baseline Ridge Champion \$2,799). Khoảng tin cậy cluster-bootstrap 95% của hiệu RMSE so với Baseline OLS là `[-$549, +$101]` và so với Ridge là `[-$905, +$69]` (điểm ước lượng âm mạnh nhưng cỡ mẫu holdout `n = 41` và hai điểm ngoại lệ đuôi cao khiến khoảng tin cậy cắt qua 0).
-3. Trên **Leave-One-Brand-Out CV (khởi đầu lạnh cho hãng mới như Geely-Auto)**: khi một hãng hoàn toàn vắng mặt trong tập huấn luyện, sai số tăng gần gấp đôi vì mất 62.6% phương sai giải thích từ brand equity. Mô hình **RF-Raw + Physics (Brand-Free)** đạt kết quả tốt nhất trong các mô hình không dùng tier hardcode với **LOBO RMSE \$3,986** (vượt Baseline Brand-Free RF \$4,051), theo sau là bản phối trộn Cold-Start (`65% RF-BF + 35% LME-Pop`, RMSE \$4,011).
+1. Trên **5x3 Group-Aware CV (492 lượt đánh giá)**: Leak-Free Ensemble đạt **RMSE 1,917, MAE 1,324, R2 = 0.944, RMSLE = 0.130**, giảm **-312 RMSE (-14.0%)** và **-269 MAE (-16.9%)** so với Baseline OLS (2,229 / 1,593), đồng thời vượt cả Baseline Ridge có hardcode `brand_tier` (1,953 / 1,411).
+2. Trên **41 xe Validation Holdout giữ khóa**: 5 mô hình Yêu cầu 7 chiếm trọn 5 vị trí dẫn đầu. Leak-Free Ensemble đứng #1 với **RMSE 2,365, MAE 1,508, R2 = 0.900** (giảm **-292 RMSE / -11.0%** so với Baseline OLS 2,658, và giảm **-434 RMSE / -15.5%** so với Baseline Ridge Champion 2,799). Khoảng tin cậy cluster-bootstrap 95% của hiệu RMSE so với Baseline OLS là `[-549, +101]` và so với Ridge là `[-905, +69]` (điểm ước lượng âm mạnh nhưng cỡ mẫu holdout `n = 41` và hai điểm ngoại lệ đuôi cao khiến khoảng tin cậy cắt qua 0).
+3. Trên **Leave-One-Brand-Out CV (khởi đầu lạnh cho hãng mới như Geely-Auto)**: khi một hãng hoàn toàn vắng mặt trong tập huấn luyện, sai số tăng gần gấp đôi vì mất 62.6% phương sai giải thích từ brand equity. Mô hình **RF-Raw + Physics (Brand-Free)** đạt kết quả tốt nhất trong các mô hình không dùng tier hardcode với **LOBO RMSE 3,986** (vượt Baseline Brand-Free RF 4,051), theo sau là bản phối trộn Cold-Start (`65% RF-BF + 35% LME-Pop`, RMSE 4,011).
 
 ![So sánh CV RMSE các họ mô hình cùng ngưỡng sàn nhiễu bất khả kháng](figures/cv_comparison.png)
 
@@ -162,10 +162,10 @@ Vì Baseline Raw OLS vi phạm cả tính chuẩn lẫn đồng nhất phương 
 
 | Phương pháp khoảng dự báo 95% | Độ phủ trên CV | Bề rộng trung vị CV | Độ phủ Holdout (n = 41) | Bề rộng trung vị Holdout |
 |---|---:|---:|---:|---:|
-| Baseline Raw OLS 95% PI (tham số) | 91.5% | \$7,556 | 90.2% (37/41) | \$7,080 |
-| Req 7 Ensemble 95% Log-Conformal PI | 95.7% | \$5,504 (`-27.2%`) | 92.7% (38/41) | \$5,032 (`-28.9%`) |
+| Baseline Raw OLS 95% PI (tham số) | 91.5% | 7,556 | 90.2% (37/41) | 7,080 |
+| Req 7 Ensemble 95% Log-Conformal PI | 95.7% | 5,504 (`-27.2%`) | 92.7% (38/41) | 5,032 (`-28.9%`) |
 
-Trên cả CV lẫn holdout, Log-Conformal PI vừa đạt độ phủ cao hơn vừa thu hẹp bề rộng trung vị gần 29% vì độ rộng tự động co giãn tỷ lệ theo tầm giá xe. Ba xe duy nhất nằm ngoài biên 95% trên holdout là `BMW #17` (giá \$41,315, cận trên \$40,983 chỉ thiếu \$332), `Mazda #67` (\$18,344, cận trên \$14,938) và `Subaru #139` (\$5,118, cận dưới \$5,380).
+Trên cả CV lẫn holdout, Log-Conformal PI vừa đạt độ phủ cao hơn vừa thu hẹp bề rộng trung vị gần 29% vì độ rộng tự động co giãn tỷ lệ theo tầm giá xe. Ba xe duy nhất nằm ngoài biên 95% trên holdout là `BMW #17` (giá 41,315, cận trên 40,983 chỉ thiếu 332), `Mazda #67` (18,344, cận trên 14,938) và `Subaru #139` (5,118, cận dưới 5,380).
 
 ![So sánh khoảng dự báo 95% giữa Baseline Raw OLS và Req 7 Log-Conformal](figures/prediction_intervals.png)
 
@@ -175,13 +175,13 @@ Dùng Hierarchical LME đã khớp trên dữ liệu huấn luyện kết hợp 
 
 | Cấu hình đề xuất cho Geely-Auto | Trọng lượng / Rộng / Máy / HP | Giá định vị Value (-11.0%) | Giá định vị Neutral (0%) | Giá định vị Mid-Premium (+15.9%) | Biên Conformal 95% (Neutral) | Kiểm tra chéo RF Brand-Free |
 |---|---|---:|---:|---:|---|---:|
-| 1. Compact Value Sedan (Base) | 2,450 lb / 65.5" / 120 / 100 | \$10,215 | \$11,480 | \$13,305 | [\$8,904, \$14,801] | \$10,345 |
-| 2. Compact Hatchback | 2,300 lb / 64.5" / 108 / 85 | \$8,547 | \$9,606 | \$11,133 | [\$7,451, \$12,385] | \$8,901 |
-| 3. Midsize Turbo Sedan | 2,750 lb / 66.8" / 140 / 135 | \$13,856 | \$15,573 | \$18,048 | [\$12,079, \$20,078] | \$15,614 |
-| 4. Near-Luxury RWD 6-Cyl Sedan | 3,150 lb / 68.5" / 180 / 165 | \$18,469 | \$20,757 | \$24,056 | [\$16,100, \$26,762] | \$17,587 |
-| 5. Flagship Grand Tourer (Wide, V8) | 3,550 lb / 70.5" / 230 / 195 | \$24,093 | \$27,078 | \$31,382 | [\$21,003, \$34,911] | \$33,023 |
+| 1. Compact Value Sedan (Base) | 2,450 lb / 65.5" / 120 / 100 | 10,215 | 11,480 | 13,305 | [8,904, 14,801] | 10,345 |
+| 2. Compact Hatchback | 2,300 lb / 64.5" / 108 / 85 | 8,547 | 9,606 | 11,133 | [7,451, 12,385] | 8,901 |
+| 3. Midsize Turbo Sedan | 2,750 lb / 66.8" / 140 / 135 | 13,856 | 15,573 | 18,048 | [12,079, 20,078] | 15,614 |
+| 4. Near-Luxury RWD 6-Cyl Sedan | 3,150 lb / 68.5" / 180 / 165 | 18,469 | 20,757 | 24,056 | [16,100, 26,762] | 17,587 |
+| 5. Flagship Grand Tourer (Wide, V8) | 3,550 lb / 70.5" / 230 / 195 | 24,093 | 27,078 | 31,382 | [21,003, 34,911] | 33,023 |
 
-Ở cấu hình đề xuất trọng tâm (`3. Midsize Turbo Sedan`), cả Hierarchical LME vị thế trung tính (\$15,573) và mô hình phi tham số hoàn toàn không biết hãng RF Brand-Free (\$15,614) hội tụ trong vòng \$41, tạo độ tin cậy cao cho khung giá ra mắt từ \$13,900 đến \$15,600.
+Ở cấu hình đề xuất trọng tâm (`3. Midsize Turbo Sedan`), cả Hierarchical LME vị thế trung tính (15,573) và mô hình phi tham số hoàn toàn không biết hãng RF Brand-Free (15,614) hội tụ trong vòng 41, tạo độ tin cậy cao cho khung giá ra mắt từ 13,900 đến 15,600.
 
 ![Ma trận định giá mục tiêu theo cấu hình và vị thế thương hiệu cho Geely-Auto](figures/req7_geely_scenarios.png)
 

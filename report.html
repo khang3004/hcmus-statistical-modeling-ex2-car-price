@@ -262,7 +262,7 @@
         <div class="kpi-grid">
           <div class="kpi lead">
             <div class="kpi-label">Holdout RMSE tốt nhất</div>
-            <div class="kpi-value">$2,365</div>
+            <div class="kpi-value">2,365</div>
             <div class="kpi-delta">-11.0% vs OLS · -15.5% vs Ridge</div>
           </div>
           <div class="kpi">
@@ -272,8 +272,8 @@
           </div>
           <div class="kpi">
             <div class="kpi-label">Bề rộng Conformal 95% PI</div>
-            <div class="kpi-value">$5,032</div>
-            <div class="kpi-delta">-28.9% vs OLS ($7,080) · phủ 92.7%</div>
+            <div class="kpi-value">5,032</div>
+            <div class="kpi-delta">-28.9% vs OLS (7,080) · phủ 92.7%</div>
           </div>
           <div class="kpi">
             <div class="kpi-label">Tỷ trọng giá trị thương hiệu</div>
@@ -286,10 +286,10 @@
           <h2>1. Khám phá dữ liệu và tiền xử lý</h2>
           <p>Script <code>00_preprocess.py</code> làm sạch <code>data/Car_Price.xls</code> (205 xe, 26 cột) thành <code>data/data_clean.csv</code> (205 xe, 25 cột, 0 giá trị thiếu): loại bỏ <code>car_ID</code> khỏi biến dự báo, sửa 6 lỗi chính tả tên hãng về đúng 22 hãng chuẩn, chuyển <code>doornumber</code> và <code>cylindernumber</code> sang số nguyên.</p>
           <ol>
-            <li>Giá bán <code>price</code> trên tập huấn luyện (<code>n = 164</code>) lệch phải mạnh (trung vị $10,647, trung bình $13,382, biên độ $5,151 đến $45,400); biến đổi <code>log(price)</code> cân bằng đuôi phải rõ rệt.</li>
+            <li>Giá bán <code>price</code> trên tập huấn luyện (<code>n = 164</code>) lệch phải mạnh (trung vị 10,647, trung bình 13,382, biên độ 5,151 đến 45,400); biến đổi <code>log(price)</code> cân bằng đuôi phải rõ rệt.</li>
             <li>Bốn biến kỹ thuật lõi (<code>enginesize</code>, <code>curbweight</code>, <code>horsepower</code>, <code>carwidth</code>) tương quan dương rất chặt với <code>price</code> (<code>r = 0.75</code> đến <code>0.88</code>) và gắn liền với cụm kích thước khung gầm.</li>
             <li>Xe diesel có <code>compressionratio</code> từ 21.0 đến 23.0 còn xe xăng nằm trong 7.0 đến 11.5, tạo đa cộng tuyến cực mạnh với <code>fueltype</code>.</li>
-            <li>Tập dữ liệu có 8 cặp xe giống hệt nhau trên cả 24 biến <code>X</code> nhưng giá chênh từ $900 đến $3,300 (sàn nhiễu bất khả kháng trên training là $1,393 RMSE hay 9.55% thang log).</li>
+            <li>Tập dữ liệu có 8 cặp xe giống hệt nhau trên cả 24 biến <code>X</code> nhưng giá chênh từ 900 đến 3,300 (sàn nhiễu bất khả kháng trên training là 1,393 RMSE hay 9.55% thang log).</li>
           </ol>
           <figure>
             <img src="figures/price_distribution.png" alt="Phân phối giá xe trên thang gốc và thang log" />
@@ -323,18 +323,18 @@
 
         <section id="sec-3">
           <h2>3. Chọn mô hình giải thích cho price</h2>
-          <p>Giai đoạn 1 (<code>01_model_selection.R</code>) chấm điểm 18 cấu hình tiền xử lý trên 15 fold CV (492 lượt đánh giá). Trong nhóm hồi quy tuyến tính giải thích, quy tắc dung sai 2% RMSE chọn <code>Selected OLS | tier_factor_8 | raw | AIC</code> (17 biến, 27 tham số trên full training, <code>R2 = 0.9653</code>, <code>Adjusted R2 = 0.9588</code>, <code>CV RMSE = $2,229</code>).</p>
+          <p>Giai đoạn 1 (<code>01_model_selection.R</code>) chấm điểm 18 cấu hình tiền xử lý trên 15 fold CV (492 lượt đánh giá). Trong nhóm hồi quy tuyến tính giải thích, quy tắc dung sai 2% RMSE chọn <code>Selected OLS | tier_factor_8 | raw | AIC</code> (17 biến, 27 tham số trên full training, <code>R2 = 0.9653</code>, <code>Adjusted R2 = 0.9588</code>, <code>CV RMSE = 2,229</code>).</p>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr><th>Họ mô hình (Baseline CV)</th><th>Cấu hình</th><th>Thang Y</th><th class="num">CV RMSE</th><th class="num">CV MAE</th><th class="num">CV R2</th></tr>
               </thead>
               <tbody>
-                <tr><td>Elastic net (Ridge, alpha = 0)</td><td><code>tier_factor_8</code></td><td>log</td><td class="num">$1,953</td><td class="num">$1,411</td><td class="num">0.942</td></tr>
-                <tr><td>Random forest</td><td><code>tier_factor_5</code></td><td>raw</td><td class="num">$2,018</td><td class="num">$1,381</td><td class="num">0.938</td></tr>
-                <tr><td>Random forest (Brand-Free)</td><td><code>none_factor_5</code></td><td>raw</td><td class="num">$2,186</td><td class="num">$1,485</td><td class="num">0.927</td></tr>
-                <tr class="highlight"><td>Selected OLS (Forward AIC)</td><td><code>tier_factor_8</code></td><td>raw</td><td class="num">$2,229</td><td class="num">$1,593</td><td class="num">0.924</td></tr>
-                <tr><td>Engine-size OLS (1 biến)</td><td>baseline</td><td>raw</td><td class="num">$3,884</td><td class="num">$2,858</td><td class="num">0.769</td></tr>
+                <tr><td>Elastic net (Ridge, alpha = 0)</td><td><code>tier_factor_8</code></td><td>log</td><td class="num">1,953</td><td class="num">1,411</td><td class="num">0.942</td></tr>
+                <tr><td>Random forest</td><td><code>tier_factor_5</code></td><td>raw</td><td class="num">2,018</td><td class="num">1,381</td><td class="num">0.938</td></tr>
+                <tr><td>Random forest (Brand-Free)</td><td><code>none_factor_5</code></td><td>raw</td><td class="num">2,186</td><td class="num">1,485</td><td class="num">0.927</td></tr>
+                <tr class="highlight"><td>Selected OLS (Forward AIC)</td><td><code>tier_factor_8</code></td><td>raw</td><td class="num">2,229</td><td class="num">1,593</td><td class="num">0.924</td></tr>
+                <tr><td>Engine-size OLS (1 biến)</td><td>baseline</td><td>raw</td><td class="num">3,884</td><td class="num">2,858</td><td class="num">0.769</td></tr>
               </tbody>
             </table>
           </div>
@@ -367,23 +367,23 @@
 
         <section id="sec-5">
           <h2>5. Đánh giá trên tập validation giữ khóa (n = 41)</h2>
-          <p>Khi mở khóa 41 xe validation một lần duy nhất, 5 mô hình không dùng <code>brand_tier</code> của Yêu cầu 7 chiếm toàn bộ 5 vị trí dẫn đầu. Baseline Ridge CV Champion tụt từ $1,953 trên CV xuống $2,799 trên holdout do quá khớp phân tầng <code>brand_tier</code>.</p>
+          <p>Khi mở khóa 41 xe validation một lần duy nhất, 5 mô hình không dùng <code>brand_tier</code> của Yêu cầu 7 chiếm toàn bộ 5 vị trí dẫn đầu. Baseline Ridge CV Champion tụt từ 1,953 trên CV xuống 2,799 trên holdout do quá khớp phân tầng <code>brand_tier</code>.</p>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr><th class="num">Hạng</th><th>Mô hình</th><th class="num">RMSE</th><th class="num">95% CI RMSE</th><th class="num">MAE</th><th class="num">R2</th><th class="num">RMSLE</th></tr>
               </thead>
               <tbody>
-                <tr class="highlight"><td class="num">1</td><td>Req 7: Leak-Free Ensemble (40/30/30)</td><td class="num">$2,365</td><td class="num">[$1,394, $3,308]</td><td class="num">$1,508</td><td class="num">0.900</td><td class="num">0.146</td></tr>
-                <tr><td class="num">2</td><td>Req 7: Hierarchical LME (1|carCompany)</td><td class="num">$2,385</td><td class="num">[$1,363, $3,329]</td><td class="num">$1,499</td><td class="num">0.899</td><td class="num">0.149</td></tr>
-                <tr><td class="num">3</td><td>Req 7: Hierarchical GAM-Gamma (re)</td><td class="num">$2,385</td><td class="num">[$1,432, $3,330]</td><td class="num">$1,541</td><td class="num">0.899</td><td class="num">0.147</td></tr>
-                <tr><td class="num">4</td><td>Req 7: RF-Raw + Physics (Brand-Free)</td><td class="num">$2,422</td><td class="num">[$1,482, $3,350]</td><td class="num">$1,561</td><td class="num">0.895</td><td class="num">0.149</td></tr>
-                <tr><td class="num">5</td><td>Req 7: RF-Raw + Physics (carCompany)</td><td class="num">$2,457</td><td class="num">[$1,502, $3,315]</td><td class="num">$1,571</td><td class="num">0.892</td><td class="num">0.149</td></tr>
-                <tr><td class="num">6</td><td>Baseline: RF Champion (tier_factor_5)</td><td class="num">$2,459</td><td class="num">[$1,473, $3,338]</td><td class="num">$1,563</td><td class="num">0.892</td><td class="num">0.152</td></tr>
-                <tr><td class="num">7</td><td>Baseline: Brand-Free RF (none_factor_5)</td><td class="num">$2,503</td><td class="num">[$1,535, $3,428]</td><td class="num">$1,585</td><td class="num">0.888</td><td class="num">0.152</td></tr>
-                <tr><td class="num">8</td><td>Baseline: Primary OLS (tier_factor_8, raw)</td><td class="num">$2,658</td><td class="num">[$1,427, $3,831]</td><td class="num">$1,616</td><td class="num">0.874</td><td class="num">0.173</td></tr>
-                <tr><td class="num">9</td><td>Req 7: Log-Log OLS (Diagnostic-Clean)</td><td class="num">$2,753</td><td class="num">[$1,586, $3,888]</td><td class="num">$1,720</td><td class="num">0.865</td><td class="num">0.175</td></tr>
-                <tr><td class="num">10</td><td>Baseline: Ridge CV Champion (tier_factor_8, log)</td><td class="num">$2,799</td><td class="num">[$1,385, $4,268]</td><td class="num">$1,623</td><td class="num">0.860</td><td class="num">0.164</td></tr>
+                <tr class="highlight"><td class="num">1</td><td>Req 7: Leak-Free Ensemble (40/30/30)</td><td class="num">2,365</td><td class="num">[1,394, 3,308]</td><td class="num">1,508</td><td class="num">0.900</td><td class="num">0.146</td></tr>
+                <tr><td class="num">2</td><td>Req 7: Hierarchical LME (1|carCompany)</td><td class="num">2,385</td><td class="num">[1,363, 3,329]</td><td class="num">1,499</td><td class="num">0.899</td><td class="num">0.149</td></tr>
+                <tr><td class="num">3</td><td>Req 7: Hierarchical GAM-Gamma (re)</td><td class="num">2,385</td><td class="num">[1,432, 3,330]</td><td class="num">1,541</td><td class="num">0.899</td><td class="num">0.147</td></tr>
+                <tr><td class="num">4</td><td>Req 7: RF-Raw + Physics (Brand-Free)</td><td class="num">2,422</td><td class="num">[1,482, 3,350]</td><td class="num">1,561</td><td class="num">0.895</td><td class="num">0.149</td></tr>
+                <tr><td class="num">5</td><td>Req 7: RF-Raw + Physics (carCompany)</td><td class="num">2,457</td><td class="num">[1,502, 3,315]</td><td class="num">1,571</td><td class="num">0.892</td><td class="num">0.149</td></tr>
+                <tr><td class="num">6</td><td>Baseline: RF Champion (tier_factor_5)</td><td class="num">2,459</td><td class="num">[1,473, 3,338]</td><td class="num">1,563</td><td class="num">0.892</td><td class="num">0.152</td></tr>
+                <tr><td class="num">7</td><td>Baseline: Brand-Free RF (none_factor_5)</td><td class="num">2,503</td><td class="num">[1,535, 3,428]</td><td class="num">1,585</td><td class="num">0.888</td><td class="num">0.152</td></tr>
+                <tr><td class="num">8</td><td>Baseline: Primary OLS (tier_factor_8, raw)</td><td class="num">2,658</td><td class="num">[1,427, 3,831]</td><td class="num">1,616</td><td class="num">0.874</td><td class="num">0.173</td></tr>
+                <tr><td class="num">9</td><td>Req 7: Log-Log OLS (Diagnostic-Clean)</td><td class="num">2,753</td><td class="num">[1,586, 3,888]</td><td class="num">1,720</td><td class="num">0.865</td><td class="num">0.175</td></tr>
+                <tr><td class="num">10</td><td>Baseline: Ridge CV Champion (tier_factor_8, log)</td><td class="num">2,799</td><td class="num">[1,385, 4,268]</td><td class="num">1,623</td><td class="num">0.860</td><td class="num">0.164</td></tr>
               </tbody>
             </table>
           </div>
@@ -403,7 +403,7 @@
             <li><code>carbody</code>: kiểu <code>wagon</code> chiết khấu 7.8% và <code>hatchback</code> chiết khấu 4.9% so với <code>sedan</code> cùng thông số.</li>
           </ol>
           <div class="callout">
-            <strong>Khuyến nghị gia nhập thị trường Mỹ cho Geely-Auto:</strong> Mở màn bằng mẫu <code>Midsize Turbo Sedan</code> (rộng ~66.8 inch, nặng ~2,750 lb, động cơ 140 cu.in, <code>mpfi + turbo</code>), đặt khung giá mục tiêu từ $13,856 (định vị giá trị -11%) đến $15,573 (trung tính 0%). Tránh chạy đua mã lực đơn lẻ trên khung gầm hẹp và tránh dùng hatchback/wagon cho phân khúc trên $14,000.
+            <strong>Khuyến nghị gia nhập thị trường Mỹ cho Geely-Auto:</strong> Mở màn bằng mẫu <code>Midsize Turbo Sedan</code> (rộng ~66.8 inch, nặng ~2,750 lb, động cơ 140 cu.in, <code>mpfi + turbo</code>), đặt khung giá mục tiêu từ 13,856 (định vị giá trị -11%) đến 15,573 (trung tính 0%). Tránh chạy đua mã lực đơn lẻ trên khung gầm hẹp và tránh dùng hatchback/wagon cho phân khúc trên 14,000.
           </div>
         </section>
 
@@ -421,10 +421,10 @@
           </figure>
 
           <h3>7.2 Sàn nhiễu bất khả kháng, CV, LOBO-CV và độ ổn định bootstrap</h3>
-          <p>Trên 5x3 CV, Leak-Free Ensemble (40% LME + 30% GAM-Gamma + 30% RF-Physics) đạt $1,917 RMSE và $1,324 MAE, tiến sát sàn nhiễu ngẫu nhiên bất khả kháng $1,393 từ 8 cặp xe trùng đặc trưng <code>X</code>. Ở bài kiểm tra khởi đầu lạnh Leave-One-Brand-Out (mô phỏng hãng mới như Geely-Auto), <code>RF-Raw + Physics (Brand-Free)</code> dẫn đầu với LOBO RMSE $3,986 (so với $4,051 của Baseline Brand-Free RF).</p>
+          <p>Trên 5x3 CV, Leak-Free Ensemble (40% LME + 30% GAM-Gamma + 30% RF-Physics) đạt 1,917 RMSE và 1,324 MAE, tiến sát sàn nhiễu ngẫu nhiên bất khả kháng 1,393 từ 8 cặp xe trùng đặc trưng <code>X</code>. Ở bài kiểm tra khởi đầu lạnh Leave-One-Brand-Out (mô phỏng hãng mới như Geely-Auto), <code>RF-Raw + Physics (Brand-Free)</code> dẫn đầu với LOBO RMSE 3,986 (so với 4,051 của Baseline Brand-Free RF).</p>
           <figure>
             <img src="figures/cv_comparison.png" alt="So sánh CV RMSE cùng sàn nhiễu bất khả kháng" />
-            <figcaption>So sánh 5x3 group-aware CV RMSE giữa nhóm mô hình Baseline (xám) và Yêu cầu 7 (đỏ đất) đặt cạnh sàn nhiễu bất khả kháng (~$1,393).</figcaption>
+            <figcaption>So sánh 5x3 group-aware CV RMSE giữa nhóm mô hình Baseline (xám) và Yêu cầu 7 (đỏ đất) đặt cạnh sàn nhiễu bất khả kháng (~1,393).</figcaption>
           </figure>
           <figure>
             <img src="figures/req7_bootstrap_stability.png" alt="Độ ổn định dấu qua 200 lần cluster-bootstrap" />
@@ -432,7 +432,7 @@
           </figure>
 
           <h3>7.3 Khoảng dự báo Log-Conformal 95% và ma trận định giá Geely-Auto</h3>
-          <p>Hiệu chỉnh Conformal trên phần dư log out-of-fold (<code>q95_log = 0.254</code>, biên nhân <code>[-22.4%, +28.9%]</code>) vừa nâng độ phủ thực nghiệm trên CV từ 91.5% lên 95.7% (holdout 92.7% vs 90.2%), vừa thu hẹp bề rộng trung vị gần 29% ($5,032 so với $7,080 của OLS).</p>
+          <p>Hiệu chỉnh Conformal trên phần dư log out-of-fold (<code>q95_log = 0.254</code>, biên nhân <code>[-22.4%, +28.9%]</code>) vừa nâng độ phủ thực nghiệm trên CV từ 91.5% lên 95.7% (holdout 92.7% vs 90.2%), vừa thu hẹp bề rộng trung vị gần 29% (5,032 so với 7,080 của OLS).</p>
           <figure>
             <img src="figures/prediction_intervals.png" alt="So sánh khoảng dự báo 95% OLS và Conformal" />
             <figcaption>Khoảng dự báo 95% trên 41 xe validation: Raw OLS phình rộng ở xe rẻ và hụt ở xe sang (trái); Log-Conformal tự co giãn theo tầm giá (phải).</figcaption>
@@ -444,11 +444,11 @@
                 <tr><th>Cấu hình đề xuất Geely-Auto</th><th class="num">Value (-11.0%)</th><th class="num">Neutral (0%)</th><th class="num">Mid-Premium (+15.9%)</th><th class="num">Biên 95% (Neutral)</th><th class="num">RF Brand-Free</th></tr>
               </thead>
               <tbody>
-                <tr><td>1. Compact Value Sedan (Base)</td><td class="num">$10,215</td><td class="num">$11,480</td><td class="num">$13,305</td><td class="num">[$8,904, $14,801]</td><td class="num">$10,345</td></tr>
-                <tr><td>2. Compact Hatchback</td><td class="num">$8,547</td><td class="num">$9,606</td><td class="num">$11,133</td><td class="num">[$7,451, $12,385]</td><td class="num">$8,901</td></tr>
-                <tr class="highlight"><td>3. Midsize Turbo Sedan</td><td class="num">$13,856</td><td class="num">$15,573</td><td class="num">$18,048</td><td class="num">[$12,079, $20,078]</td><td class="num">$15,614</td></tr>
-                <tr><td>4. Near-Luxury RWD 6-Cyl Sedan</td><td class="num">$18,469</td><td class="num">$20,757</td><td class="num">$24,056</td><td class="num">[$16,100, $26,762]</td><td class="num">$17,587</td></tr>
-                <tr><td>5. Flagship Grand Tourer (Wide, V8)</td><td class="num">$24,093</td><td class="num">$27,078</td><td class="num">$31,382</td><td class="num">[$21,003, $34,911]</td><td class="num">$33,023</td></tr>
+                <tr><td>1. Compact Value Sedan (Base)</td><td class="num">10,215</td><td class="num">11,480</td><td class="num">13,305</td><td class="num">[8,904, 14,801]</td><td class="num">10,345</td></tr>
+                <tr><td>2. Compact Hatchback</td><td class="num">8,547</td><td class="num">9,606</td><td class="num">11,133</td><td class="num">[7,451, 12,385]</td><td class="num">8,901</td></tr>
+                <tr class="highlight"><td>3. Midsize Turbo Sedan</td><td class="num">13,856</td><td class="num">15,573</td><td class="num">18,048</td><td class="num">[12,079, 20,078]</td><td class="num">15,614</td></tr>
+                <tr><td>4. Near-Luxury RWD 6-Cyl Sedan</td><td class="num">18,469</td><td class="num">20,757</td><td class="num">24,056</td><td class="num">[16,100, 26,762]</td><td class="num">17,587</td></tr>
+                <tr><td>5. Flagship Grand Tourer (Wide, V8)</td><td class="num">24,093</td><td class="num">27,078</td><td class="num">31,382</td><td class="num">[21,003, 34,911]</td><td class="num">33,023</td></tr>
               </tbody>
             </table>
           </div>
