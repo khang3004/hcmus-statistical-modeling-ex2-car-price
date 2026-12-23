@@ -1,0 +1,60 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage{fontspec}
+\usepackage{amsmath}
+\setsansfont{Helvetica Neue}
+\setmonofont{IBM Plex Mono}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+\definecolor{ink}{HTML}{1F2429}
+\definecolor{slate}{HTML}{3E627C}
+\definecolor{accent}{HTML}{B24E38}
+\definecolor{sage}{HTML}{3A725E}
+\definecolor{muted}{HTML}{5F6B76}
+\definecolor{barlight}{HTML}{C8D5DE}
+
+\begin{document}
+\begin{tikzpicture}[font=\sffamily\small]
+
+% Top bar: Total log(price) variance (100% = 12.6 cm)
+\node[anchor=west, font=\sffamily\bfseries\small, text=ink] at (0, 4.75)
+  {1. Tổng phương sai $\log(\text{price})$ trên tập huấn luyện (Hierarchical LME, $n = 164$)};
+
+\fill[slate] (0, 3.15) rectangle (11.23, 4.45);
+\fill[accent] (11.23, 3.15) rectangle (12.10, 4.45);
+\fill[sage] (12.10, 3.15) rectangle (12.60, 4.45);
+\draw[ink, line width=0.6pt] (0, 3.15) rectangle (12.60, 4.45);
+
+\node[text=white, font=\sffamily\bfseries\small, align=center] at (5.62, 3.80)
+  {Thông số vật lý cố định (Marginal $R^2 = 89.1\%$)\\{\scriptsize\texttt{carwidth}, \texttt{curbweight}, \texttt{enginelocation}, \texttt{carbody}, \texttt{turbo}, \texttt{mpfi}}};
+
+% Clean callout bracket under the 10.9% slice (11.23 to 12.60)
+\draw[ink, line width=0.7pt] (11.23, 3.05) -- (11.23, 2.85) -- (12.60, 2.85) -- (12.60, 3.05);
+\draw[-{Stealth[length=2.2mm]}, dashed, muted, line width=0.8pt] (11.91, 2.85) -- (11.91, 2.05) -- (6.30, 2.05) -- (6.30, 1.48);
+
+\node[anchor=west, font=\sffamily\bfseries\small, text=ink] at (0, 2.30)
+  {2. Phóng đại $10.9\%$ phương sai còn lại sau khi giữ nguyên toàn bộ phần cứng};
+
+% Bottom bar: Zoomed decomposition of the remaining 10.9%
+% 62.6% Brand Equity (7.89 cm) | 26.3% Duplicate-X floor (3.31 cm) | 11.1% Unmodeled (1.40 cm)
+\fill[accent] (0, 0.15) rectangle (7.89, 1.40);
+\fill[sage] (7.89, 0.15) rectangle (11.20, 1.40);
+\fill[barlight] (11.20, 0.15) rectangle (12.60, 1.40);
+\draw[ink, line width=0.6pt] (0, 0.15) rectangle (12.60, 1.40);
+
+\node[text=white, font=\sffamily\bfseries\small, align=center] at (3.95, 0.78)
+  {Giá trị thương hiệu (\texttt{1|carCompany})\\{\scriptsize ICC $= 62.6\%$ · $\sigma_{\text{brand}} = 0.147$}};
+\node[text=white, font=\sffamily\bfseries\scriptsize, align=center] at (9.55, 0.78)
+  {Sàn nhiễu trùng X\\{\scriptsize $\sigma_{\text{floor}} = 0.096$}};
+\node[text=ink, font=\sffamily\scriptsize, align=center] at (11.90, 0.78)
+  {Phần dư\\{\scriptsize còn lại}};
+
+% Annotations cleanly below bottom bar
+\node[anchor=north west, font=\sffamily\scriptsize, text=muted, text width=7.5cm] at (0, -0.05)
+  {Phụ phí thương hiệu thuần túy: BMW $+36.2\%$, Porsche $+24.8\%$, Buick $+22.2\%$ so với Peugeot $-15.2\%$, Mitsubishi $-16.3\%$.};
+\node[anchor=north west, font=\sffamily\scriptsize, text=muted, text width=4.6cm] at (7.90, -0.05)
+  {Phần dư nội hãng $\sigma_e = 0.114$ đã rất sát sàn nhiễu $0.096$ từ 8 cặp xe trùng toàn bộ 24 biến $X$.};
+
+\end{tikzpicture}
+\end{document}

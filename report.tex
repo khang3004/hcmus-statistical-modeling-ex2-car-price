@@ -1,0 +1,525 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.1cm,top=2.2cm,bottom=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{tcolorbox}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{xurl}
+\usepackage{hyperref}
+
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\setlength{\headheight}{22pt}
+\sloppy
+
+% Fonts with full Vietnamese support
+\setmainfont{Georgia}
+\setsansfont{Helvetica Neue}
+\setmonofont{IBM Plex Mono}[Scale=0.86]
+
+% Editorial warm-graphite palette (consistent with R figures and TikZ diagrams)
+\definecolor{ink}{HTML}{1F2429}
+\definecolor{slate}{HTML}{3E627C}
+\definecolor{accent}{HTML}{B24E38}
+\definecolor{sage}{HTML}{3A725E}
+\definecolor{muted}{HTML}{5F6B76}
+\definecolor{paper}{HTML}{FCFBF9}
+\definecolor{tint}{HTML}{F4F1EA}
+\definecolor{accenttint}{HTML}{FBF1EE}
+\definecolor{hairline}{HTML}{D6DCE2}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=slate,
+  urlcolor=slate,
+  citecolor=slate,
+  pdftitle={Dự đoán giá xe hơi tại thị trường Hoa Kỳ cho Geely-Auto},
+  pdfauthor={Bài thực hành số 2 - Statistical Modeling}
+}
+
+% Typography & layout rhythm
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\linespread{1.15}
+\setlist[enumerate]{topsep=4pt,itemsep=3pt,leftmargin=1.5em}
+\setlist[itemize]{topsep=4pt,itemsep=3pt,leftmargin=1.5em}
+
+% Section formatting (sentence case, hairline separator, restrained terracotta number)
+\titleformat{\section}
+  {\sffamily\Large\bfseries\color{ink}}
+  {\color{accent}\thesection.}{0.5em}{}[\vspace{2pt}{\color{hairline}\titlerule[0.7pt]}]
+\titlespacing*{\section}{0pt}{16pt}{8pt}
+
+\titleformat{\subsection}
+  {\sffamily\normalsize\bfseries\color{slate}}
+  {\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{11pt}{5pt}
+
+% Captions
+\captionsetup{
+  font={sf,small,color=muted},
+  labelfont={bf,color=ink},
+  skip=6pt
+}
+
+% Header & footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{muted}Bài thực hành số 2 · Dự đoán giá xe hơi (Geely-Auto)}
+\fancyhead[R]{\sffamily\footnotesize\color{muted}Statistical Modeling}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}Dữ liệu kiểm chứng: $n = 205$ (164 train / 41 holdout) · 14/14 kiểm thử bất biến}
+\fancyfoot[R]{\sffamily\footnotesize\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+% Callout box
+\newtcolorbox{calloutbox}[1][]{
+  colback=tint,
+  colframe=accent,
+  leftrule=3pt,
+  rightrule=0.4pt,
+  toprule=0.4pt,
+  bottomrule=0.4pt,
+  arc=3pt,
+  left=10pt,
+  right=10pt,
+  top=8pt,
+  bottom=8pt,
+  fontupper=\small,
+  #1
+}
+
+\newcommand{\pass}{\textcolor{sage}{\sffamily\bfseries Đạt}}
+\newcommand{\fail}{\textcolor{accent}{\sffamily\bfseries Không đạt}}
+
+\begin{document}
+\thispagestyle{empty}
+
+% --- Editorial Title Block ---
+{\sffamily\footnotesize\color{muted}BÀI THỰC HÀNH SỐ 2 · STATISTICAL MODELING · BÁO CÁO PHÂN TÍCH VÀ TƯ VẤN ĐỊNH GIÁ}\\[4pt]
+{\sffamily\LARGE\bfseries\color{ink}Dự đoán giá xe hơi tại thị trường Hoa Kỳ cho Geely-Auto}\\[6pt]
+{\sffamily\normalsize\color{muted}Phân tích định lượng đủ 7 yêu cầu trên tập Car Price ($n = 205$), sửa lỗi giả định thống kê bằng mô hình hỗn hợp đa tầng, tối ưu dự báo không rò rỉ và mô phỏng khung giá ra mắt tại Mỹ.}\\[4pt]
+{\sffamily\footnotesize\color{slate}\textbf{Mã nguồn GitHub:} \url{https://github.com/khang3004/hcmus-statistical-modeling-ex2-car-price}}\\[8pt]
+{\color{hairline}\rule{\linewidth}{0.8pt}}
+
+\vspace{6pt}
+
+% --- Executive KPI Strip drawn in TikZ ---
+\noindent
+\begin{tikzpicture}
+  \def\cw{3.88}
+  \def\gap{0.34}
+  \def\ch{2.05}
+  % Card 1 (Lead accent)
+  \fill[accenttint, rounded corners=4pt] (0,0) rectangle (\cw,\ch);
+  \draw[accent, line width=0.9pt, rounded corners=4pt] (0,0) rectangle (\cw,\ch);
+  \node[anchor=north west, font=\sffamily\scriptsize, text=muted] at (0.20,\ch-0.18) {Holdout RMSE tốt nhất};
+  \node[anchor=west, font=\sffamily\Large\bfseries, text=accent] at (0.20,1.05) {\$2,365};
+  \node[anchor=south west, font=\sffamily\scriptsize, text=ink] at (0.20,0.18) {$-11.0\%$ OLS · $-15.5\%$ Ridge};
+
+  % Card 2
+  \pgfmathsetmacro{\xTwo}{\cw+\gap}
+  \fill[paper, rounded corners=4pt] (\xTwo,0) rectangle (\xTwo+\cw,\ch);
+  \draw[hairline, line width=0.8pt, rounded corners=4pt] (\xTwo,0) rectangle (\xTwo+\cw,\ch);
+  \node[anchor=north west, font=\sffamily\scriptsize, text=muted] at (\xTwo+0.20,\ch-0.18) {Holdout $R^2$ (Ensemble)};
+  \node[anchor=west, font=\sffamily\Large\bfseries, text=ink] at (\xTwo+0.20,1.05) {0.900};
+  \node[anchor=south west, font=\sffamily\scriptsize, text=muted] at (\xTwo+0.20,0.18) {$+0.026$ vs Baseline OLS};
+
+  % Card 3
+  \pgfmathsetmacro{\xThree}{2*(\cw+\gap)}
+  \fill[paper, rounded corners=4pt] (\xThree,0) rectangle (\xThree+\cw,\ch);
+  \draw[hairline, line width=0.8pt, rounded corners=4pt] (\xThree,0) rectangle (\xThree+\cw,\ch);
+  \node[anchor=north west, font=\sffamily\scriptsize, text=muted] at (\xThree+0.20,\ch-0.18) {Conformal 95\% PI};
+  \node[anchor=west, font=\sffamily\Large\bfseries, text=sage] at (\xThree+0.20,1.05) {\$5,032};
+  \node[anchor=south west, font=\sffamily\scriptsize, text=muted] at (\xThree+0.20,0.18) {Hẹp $-28.9\%$ · Phủ $92.7\%$};
+
+  % Card 4
+  \pgfmathsetmacro{\xFour}{3*(\cw+\gap)}
+  \fill[paper, rounded corners=4pt] (\xFour,0) rectangle (\xFour+\cw,\ch);
+  \draw[hairline, line width=0.8pt, rounded corners=4pt] (\xFour,0) rectangle (\xFour+\cw,\ch);
+  \node[anchor=north west, font=\sffamily\scriptsize, text=muted] at (\xFour+0.20,\ch-0.18) {Tỷ trọng thương hiệu};
+  \node[anchor=west, font=\sffamily\Large\bfseries, text=slate] at (\xFour+0.20,1.05) {62.6\%};
+  \node[anchor=south west, font=\sffamily\scriptsize, text=muted] at (\xFour+0.20,0.18) {ICC phần dư (giữ $X$)};
+\end{tikzpicture}
+
+\vspace{6pt}
+
+\begin{table}[H]
+\centering
+\sffamily\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Hạng mục} & \textbf{Kết quả kiểm chứng} & \textbf{Ghi chú thực thi} \\
+\midrule
+Dữ liệu và chia tập & 205 xe, 0 NA, 197 nhóm đặc trưng $X$ tách biệt & 164 training (80\%), 41 holdout (20\%), 0 trùng $X$ \\
+Baseline OLS (YC 3--6) & Selected OLS (\texttt{tier\_factor\_8}, raw, AIC, 17 biến) & CV \$2,229; Holdout \$2,658 ($R^2 = 0.874$); trượt 3/3 giả định \\
+Cải tiến tốt nhất (YC 7) & Leak-Free Ensemble (40\% LME + 30\% GAM + 30\% RF) & CV \$1,917 ($-14.0\%$); Holdout \$2,365 ($R^2 = 0.900$, hạng \#1/10) \\
+Sửa giả định (YC 7) & Hierarchical LME (\texttt{log(price) \textasciitilde{} log(X) + 1|carCompany}) & Đạt 3/3 kiểm định ($p = 0.57 / 0.19 / 0.37$); MAE thấp nhất \$1,499 \\
+Khoảng dự báo 95\% & OOF Log-Conformal PI so với Parametric Raw OLS PI & Độ phủ CV $95.7\%$ vs $91.5\%$; Holdout hẹp hơn $28.9\%$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+\section{Khám phá dữ liệu và tiền xử lý}
+% ============================================================================
+
+Script \texttt{00\_preprocess.py} làm sạch tệp \texttt{data/Car\_Price.xls} (205 dòng, 26 cột, định dạng CSV) thành \texttt{data/data\_clean.csv} (205 dòng, 25 cột, 0 giá trị thiếu):
+
+\begin{enumerate}
+  \item Loại bỏ \texttt{car\_ID} khỏi tập biến dự báo, chỉ giữ làm mã đối chiếu hồ sơ trong \texttt{results/split\_manifest.csv}.
+  \item Tách tên hãng \texttt{carCompany} từ từ đầu tiên của \texttt{CarName}, chuyển chữ thường và sửa 6 lỗi chính tả (\texttt{maxda} $\to$ \texttt{mazda}, \texttt{porcshce} $\to$ \texttt{porsche}, \texttt{toyouta} $\to$ \texttt{toyota}, \texttt{vokswagen}/\texttt{vw} $\to$ \texttt{volkswagen}, \texttt{alfa-romero} $\to$ \texttt{alfa-romeo}), đưa từ 28 nhãn thô về đúng 22 hãng.
+  \item Chuyển \texttt{doornumber} và \texttt{cylindernumber} từ chuỗi chữ sang số nguyên (\texttt{two} $\to 2$, \dots, \texttt{twelve} $\to 12$).
+  \item Giữ nguyên các mức phân loại hiếm ở bước làm sạch để chính sách gộp nhóm (\texttt{min\_count} $\in \{1, 5, 8\}$) chỉ học nội bộ trong từng fold huấn luyện.
+\end{enumerate}
+
+Phân tích khám phá trên riêng tập huấn luyện ($n = 164$) cho thấy 4 tính chất chi phối mô hình hóa:
+
+\begin{enumerate}
+  \item Biến mục tiêu \texttt{price} lệch phải rõ rệt (trung vị \$10,647, trung bình \$13,382, biên độ \$5,151 đến \$45,400), trong khi $\log(\text{price})$ đối xứng hơn nhiều (Hình~\ref{fig:eda-price}).
+  \item Bốn biến kỹ thuật lõi (\texttt{enginesize}, \texttt{curbweight}, \texttt{horsepower}, \texttt{carwidth}) tương quan dương rất cao với \texttt{price} ($r = 0.75$ đến $0.88$) và gắn chặt với cụm kích thước khung gầm (\texttt{carlength}, \texttt{wheelbase}, Hình~\ref{fig:eda-corr}).
+  \item Biến \texttt{fueltype} tách đôi hoàn toàn theo \texttt{compressionratio}: toàn bộ xe diesel nằm trong khoảng $21.0\text{--}23.0$, còn xe xăng nằm trong $7.0\text{--}11.5$.
+  \item Có 8 cặp xe giống hệt nhau trên toàn bộ 24 biến dự báo nhưng giá bán chênh từ \$900 đến \$3,300 (ví dụ Jaguar \texttt{car\_ID} 48 và 49 chênh \$3,300; Alfa-Romeo \texttt{car\_ID} 1 và 2 chênh \$3,005). Độ lệch này tạo ra sàn nhiễu ngẫu nhiên bất khả kháng của tập dữ liệu.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.94\linewidth]{figures/price_distribution.png}
+  \caption{Phân phối giá xe trên thang gốc USD và thang log tự nhiên (tập huấn luyện, $n = 164$).}
+  \label{fig:eda-price}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/numeric_correlations.png}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/brand_distribution.png}
+  \end{minipage}
+  \caption{Ma trận tương quan Pearson các biến liên tục (trái) và giá trung vị kèm cỡ mẫu của 22 hãng xe trên tập huấn luyện (phải).}
+  \label{fig:eda-corr}
+\end{figure}
+
+% ============================================================================
+\section{Chia dữ liệu 80/20 không rò rỉ}
+% ============================================================================
+
+Nếu chia ngẫu nhiên theo dòng, một trong hai xe thuộc cặp trùng đặc trưng $X$ có thể rơi vào tập huấn luyện và xe còn lại rơi vào tập kiểm tra, làm đẹp giả tạo sai số ngoài mẫu. Hàm \texttt{predictor\_groups()} trong \texttt{R/data.R} gom 205 xe vào 197 nhóm $X$ độc lập rồi chia phân tầng theo 5 ngũ phân vị giá trung vị nhóm (\texttt{seed = 2026}):
+
+\begin{enumerate}
+  \item Tập huấn luyện (training): 164 xe (80.0\%), dùng cho toàn bộ EDA, chọn mô hình, $5\times 3$ Group CV (15 fold, 492 lượt đánh giá out-of-fold) và hiệu chỉnh khoảng dự báo.
+  \item Tập kiểm tra (validation holdout): 41 xe (20.0\%), khóa hoàn toàn trong suốt quá trình thiết kế mô hình baseline lẫn Yêu cầu 7 và chỉ mở một lần duy nhất ở bước đánh giá cuối.
+  \item Kiểm định khởi đầu lạnh theo hãng (5-Fold LOBO-CV): giữ trọn vẹn từng nhóm hãng xe ra ngoài tập huấn luyện để đo năng lực dự báo khi Geely-Auto gia nhập thị trường Mỹ với tư cách hãng mới.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{tikz/fig_pipeline_architecture.pdf}
+  \caption{Kiến trúc quy trình 3 giai đoạn không rò rỉ dữ liệu, tách biệt hoàn toàn môi trường huấn luyện với 41 xe holdout khóa (vẽ bằng TikZ).}
+  \label{fig:pipeline}
+\end{figure}
+
+% ============================================================================
+\section{Chọn mô hình giải thích cho price}
+% ============================================================================
+
+Giai đoạn 1 (\texttt{01\_model\_selection.R}) đánh giá 18 cấu hình tiền xử lý (\texttt{company}/\texttt{tier}/\texttt{none} $\times$ \texttt{cylindernumber} số/factor $\times$ ngưỡng gộp mức hiếm $1, 5, 8$) qua 5 họ mô hình trên cùng 15 fold CV:
+
+\begin{table}[H]
+\centering
+\sffamily\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lllcrrr@{}}
+\toprule
+\textbf{Họ mô hình (Baseline CV)} & \textbf{Cấu hình thắng} & \textbf{Thang $Y$} & \textbf{Độ phức tạp} & \textbf{CV RMSE} & \textbf{CV MAE} & \textbf{CV $R^2$} \\
+\midrule
+Elastic net (Ridge, $\alpha = 0$) & \texttt{tier\_factor\_8} & log & 40 & \$1,953 & \$1,411 & 0.942 \\
+Random forest ($\text{mtry}=0.25$) & \texttt{tier\_factor\_5} & raw & 42 & \$2,018 & \$1,381 & 0.938 \\
+Random forest (Brand-Free) & \texttt{none\_factor\_5} & raw & 40 & \$2,186 & \$1,485 & 0.927 \\
+\rowcolor{accenttint}
+\textbf{Selected OLS (Forward AIC)} & \texttt{tier\_factor\_8} & raw & 18 (27 full) & \textbf{\$2,229} & \textbf{\$1,593} & \textbf{0.924} \\
+Engine-size OLS (1 biến đơn) & baseline & raw & 2 & \$3,884 & \$2,858 & 0.769 \\
+Mean baseline & baseline & raw & 1 & \$8,096 & \$5,977 & $-0.004$ \\
+\bottomrule
+\end{tabular}
+\caption{Kết quả chọn mô hình Baseline trên $5\times 3$ Group-Aware CV (492 lượt đánh giá).}
+\end{table}
+
+Trong họ OLS giải thích, tiêu chí dung sai 2\% RMSE chọn mô hình gọn nhất (\texttt{choose\_ols}), chốt \texttt{Selected OLS | tier\_factor\_8 | raw | AIC}. Khi khớp trên đủ 164 xe huấn luyện, mô hình giữ 17 biến (27 tham số kể cả hệ số chặn), đạt $R^2 = 0.9653$, $\text{Adjusted } R^2 = 0.9588$ và độ lệch chuẩn phần dư $\hat{\sigma} = \$1,646$.
+
+% ============================================================================
+\section{Kiểm tra các giả định của mô hình OLS}
+% ============================================================================
+
+Kết quả kiểm định trên tập huấn luyện ($n = 164$, tệp \path{results/baseline_diagnostics.csv} và \path{results/baseline_gvif.csv}) cho thấy Baseline Primary OLS vi phạm cả 3 giả định cổ điển ở mức ý nghĩa 5\%:
+
+\begin{table}[H]
+\centering
+\sffamily\small
+\begin{tabularx}{\linewidth}{@{}lrrl>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Kiểm định giả định} & \textbf{Thống kê} & \textbf{$p$-value} & \textbf{Mức 5\%} & \textbf{Nguyên nhân gốc} \\
+\midrule
+Shapiro-Wilk (chuẩn phần dư) & 0.9829 & 0.0409 & \fail & Đuôi phải nặng ở nhóm xe sang (\texttt{Buick \#75}, \texttt{Mazda \#66}) \\
+Breusch-Pagan (đồng nhất phương sai) & 42.89 & 0.0198 & \fail & Phương sai phần dư phình hình quạt ở xe trên \$25,000 \\
+Ramsey RESET (tuyến tính) & 11.68 & 0.000021 & \fail & Giá xe tăng theo quan hệ nhân với trọng lượng và dung tích máy \\
+\bottomrule
+\end{tabularx}
+\caption{Kiểm định 3 giả định cổ điển của mô hình Baseline Raw OLS trên tập huấn luyện.}
+\end{table}
+
+Ba phát hiện chẩn đoán bổ sung:
+
+\begin{enumerate}
+  \item Đa cộng tuyến nặng ở hai cụm: \texttt{fueltype} ($\text{GVIF} = 89.25$) cùng \texttt{compressionratio} ($79.66$), và cụm kích thước/động cơ gồm \texttt{enginesize} ($30.45$), \texttt{curbweight} ($22.39$), \texttt{horsepower} ($14.56$), \texttt{carlength} ($10.98$). Điều này khiến hệ số \texttt{horsepower} chuyển âm ($-16.6$, $\text{HC3 } p = 0.379$) dù tương quan đơn trên tập huấn luyện với giá là $+0.83$.
+  \item Quan sát ảnh hưởng mạnh (Hình~\ref{fig:ols-diag}): 3 điểm có Cook's distance lớn nhất là \texttt{car\_ID 75} (Buick \$45,400, Cook $= 0.233$, studentized $= +3.51$), \texttt{car\_ID 18} (BMW \$36,880, Cook $= 0.095$) và \texttt{car\_ID 50} (Jaguar V12 326 cu.in, leverage $= 0.633$). Phân tích nhạy cảm bằng \texttt{MASS::rlm} và thử loại 3 nhóm Cook cao nhất vẫn giữ nguyên dấu của các biến lõi.
+  \item Do vi phạm đồng nhất phương sai, toàn bộ suy diễn thống kê cho Baseline OLS sử dụng sai số chuẩn bền vững HC3 (\texttt{sandwich::vcovHC}) kèm kiểm tra gom cụm theo hãng (\texttt{vcovCL}).
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{0.52\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/ols_diagnostics.png}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.46\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/cooks_distance.png}
+  \end{minipage}
+  \caption{Đồ thị chẩn đoán phần dư Baseline Raw OLS (trái) và khoảng cách Cook nhận diện các quan sát ảnh hưởng mạnh (phải).}
+  \label{fig:ols-diag}
+\end{figure}
+
+% ============================================================================
+\section{Đánh giá mô hình trên tập validation giữ khóa}
+% ============================================================================
+
+Bảng~\ref{tab:holdout} đặt toàn bộ mô hình Baseline (Yêu cầu 3--5) cạnh các mô hình cải tiến (Yêu cầu 7) trên đúng 41 xe validation giữ khóa, kèm khoảng tin cậy 95\% cluster-bootstrap (2,000 lần lặp theo \texttt{predictor\_groups}):
+
+\begin{table}[H]
+\centering
+\sffamily\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rlrcrrr@{}}
+\toprule
+\textbf{\#} & \textbf{Mô hình} & \textbf{RMSE} & \textbf{95\% CI RMSE} & \textbf{MAE} & \textbf{$R^2$} & \textbf{RMSLE} \\
+\midrule
+\rowcolor{accenttint}
+\textbf{1} & \textbf{Req 7: Leak-Free Ensemble (40/30/30)} & \textbf{\$2,365} & [\$1,394, \$3,308] & \textbf{\$1,508} & \textbf{0.900} & \textbf{0.146} \\
+2 & Req 7: Hierarchical LME (\texttt{1|carCompany}) & \$2,385 & [\$1,363, \$3,329] & \$1,499 & 0.899 & 0.149 \\
+3 & Req 7: Hierarchical GAM-Gamma (\texttt{re}) & \$2,385 & [\$1,432, \$3,330] & \$1,541 & 0.899 & 0.147 \\
+4 & Req 7: RF-Raw + Physics (Brand-Free) & \$2,422 & [\$1,482, \$3,350] & \$1,561 & 0.895 & 0.149 \\
+5 & Req 7: RF-Raw + Physics (\texttt{carCompany}) & \$2,457 & [\$1,502, \$3,315] & \$1,571 & 0.892 & 0.149 \\
+6 & Baseline: RF Champion (\texttt{tier\_factor\_5}) & \$2,459 & [\$1,473, \$3,338] & \$1,563 & 0.892 & 0.152 \\
+7 & Baseline: Brand-Free RF (\texttt{none\_factor\_5}) & \$2,503 & [\$1,535, \$3,428] & \$1,585 & 0.888 & 0.152 \\
+8 & Baseline: Primary OLS (\texttt{tier\_factor\_8}, raw) & \$2,658 & [\$1,427, \$3,831] & \$1,616 & 0.874 & 0.173 \\
+9 & Req 7: Log-Log OLS (Diagnostic-Clean) & \$2,753 & [\$1,586, \$3,888] & \$1,720 & 0.865 & 0.175 \\
+10 & Baseline: Ridge CV Champion (\texttt{tier\_factor\_8}, log) & \$2,799 & [\$1,385, \$4,268] & \$1,623 & 0.860 & 0.164 \\
+\bottomrule
+\end{tabular}
+\caption{Kết quả tổng hợp trên 41 xe validation giữ khóa (mở một lần duy nhất sau khi đóng băng mọi mô hình).}
+\label{tab:holdout}
+\end{table}
+
+Ba nhận xét chính từ đánh giá ngoài mẫu:
+
+\begin{enumerate}
+  \item Baseline Ridge CV Champion trượt mạnh từ \$1,953 (CV) lên \$2,799 (holdout, $+43\%$) do quá khớp phân tầng \texttt{brand\_tier} hardcode và hiệu ứng mũ hóa trên đuôi giá cao. Ngược lại, 5 mô hình Yêu cầu 7 không dùng \texttt{brand\_tier} chiếm trọn 5 thứ hạng đầu.
+  \item Sai số lớn tập trung ở phân khúc giá cao ($n = 15$, MAE \$2,615 đến \$2,780, thiên lệch dự báo thấp từ $-\$2,158$ đến $-\$2,522$), xuất phát chủ yếu từ 2 ca ngoại lệ: \texttt{BMW \#17} (giá thực \$41,315, các mô hình dự báo \$28,130--\$31,788) và \texttt{Mazda \#67} (diesel 2,700 lb giá \$18,344, dự báo \$10,579--\$11,586).
+  \item Ở phân khúc phổ thông ($n = 14$) và trung cấp ($n = 12$), cải thiện rất rõ: Hierarchical LME giảm MAE phổ thông từ \$694 xuống \$536 ($-22.8\%$); Leak-Free Ensemble giảm MAE trung cấp từ \$1,444 xuống \$1,052 ($-27.2\%$).
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\linewidth]{figures/holdout_predictions.png}
+  \caption{Đối chiếu giá thực tế và giá dự báo trên 41 xe validation giữa Baseline OLS, Baseline Ridge và Req 7 Leak-Free Ensemble.}
+  \label{fig:holdout-pred}
+\end{figure}
+
+% ============================================================================
+\section{Ý nghĩa mô hình, diễn giải và đề xuất cho Geely-Auto}
+% ============================================================================
+
+Kết hợp kiểm định Wald bền vững HC3 của Baseline OLS với độ đàn hồi thang log và 200 lần cluster-bootstrap trên Hierarchical LME tách rõ đòn bẩy định giá thực sự khỏi ảo giác đa cộng tuyến:
+
+\begin{enumerate}
+  \item Bốn biến lõi đạt độ ổn định dấu $97.5\%\text{--}100\%$ và khoảng tin cậy bootstrap 95\% loại trừ 0:
+    \begin{itemize}
+      \item \texttt{carwidth} (đàn hồi $+2.47$, ổn định $99.5\%$): tăng 1\% bề rộng thân xe đi cùng $+2.5\%$ giá bán (trong OLS thô mỗi $+1$ inch ứng với $+\$793$, $\text{HC3 } p = 0.0004$), đại diện cho phân khúc khung gầm.
+      \item \texttt{curbweight} (đàn hồi $+1.02$, ổn định $100\%$): trọng lượng tăng 10\% đi cùng mức giá cao hơn khoảng 10.2\% (OLS thô: $+\$401$ cho mỗi $+100$ lb, $\text{HC3 } p = 0.031$).
+      \item \texttt{enginelocation = rear} ($+0.451$ log $\approx +57\%$, ổn định $100\%$): kiến trúc động cơ đặt sau đặc thù Porsche 911 (OLS thô: $+\$7,634$, $\text{HC3 } p = 0.007$).
+      \item \texttt{carbody}: so với sedan cùng cấu hình, \texttt{wagon} chiết khấu $7.8\%$ (ổn định $99\%$) và \texttt{hatchback} chiết khấu $4.9\%$ (ổn định $97.5\%$).
+    \end{itemize}
+  \item Tín hiệu kỹ thuật thứ cấp (ổn định $90\%\text{--}96\%$): tăng áp \texttt{turbo} ($+10.4\%$), phun xăng đa điểm \texttt{mpfi} ($+7.3\%$), \texttt{peakrpm} (dương) và \texttt{stroke} (âm).
+  \item Ảo giác đa cộng tuyến: sau khi cố định khung gầm (\texttt{carwidth}, \texttt{curbweight}) và thương hiệu, riêng \texttt{horsepower} (ổn định $55\%$) và mức tiêu thụ nhiên liệu \texttt{fuel\_gpm} ($59\%$) không tạo ra chênh lệch giá độc lập.
+  \item Quyền lực thương hiệu chiếm \textbf{62.6\%} phương sai phần dư log-price sau khi giữ nguyên toàn bộ phần cứng ($\text{ICC} = 0.626$, Hình~\ref{fig:var-decomp}).
+\end{enumerate}
+
+\begin{calloutbox}
+\textbf{Đề xuất chiến lược cho Geely-Auto khi vào thị trường Hoa Kỳ:}
+\begin{enumerate}
+  \item Chọn mẫu mở màn ở phân khúc \textbf{Midsize Turbo Sedan} (rộng $\approx 66.8$ inch, nặng $\approx 2,750$ lb, động cơ 140 cu.in, phun xăng \texttt{mpfi}, tăng áp \texttt{turbo}), nhắm khung giá ra mắt từ \textbf{\$13,856} (vị thế giá trị $-11\%$) đến \textbf{\$15,573} (trung tính $0\%$).
+  \item Dồn chi phí thiết kế vào chiều rộng khung gầm (\texttt{carwidth}), độ hoàn thiện thân vỏ sedan và cấu hình \texttt{mpfi + turbo} thay vì đẩy mã lực trên khung gầm hẹp.
+  \item Tránh chọn \texttt{hatchback} hoặc \texttt{wagon} làm dòng chủ lực trên \$14,000 vì thị trường Mỹ chiết khấu $5\%\text{--}8\%$ so với sedan cùng phần cứng.
+  \item Áp dụng định giá hai tầng: giá sàn phần cứng (dự báo bằng mô hình brand-free hoặc LME mức trung tính) cộng chiết khấu thâm nhập giai đoạn đầu ($-8\%$ đến $-12\%$) để xây thị phần trước khi nâng biên giá thương hiệu.
+\end{enumerate}
+\end{calloutbox}
+
+% ============================================================================
+\section{Cải tiến nâng cao và kiểm chứng định lượng (Yêu cầu 7)}
+% ============================================================================
+
+Toàn bộ cải tiến ở Yêu cầu 7 tuân thủ hai bất biến cứng: mọi quyết định mô hình và hiệu chỉnh khoảng dự báo đều đóng băng hoàn toàn trên 164 xe huấn luyện (không chạm 41 xe holdout), và cả 5 mô hình dự báo/đa tầng chính của Yêu cầu 7 đều loại bỏ hoàn toàn biến \texttt{brand\_tier} hardcode (riêng mô hình đối chứng \texttt{Log-Log OLS} giữ \texttt{brand\_tier} chỉ để kiểm nghiệm trực tiếp tác dụng sửa giả định của phép biến đổi log-log so với Baseline OLS).
+
+\subsection{Chứng minh sàn nhiễu bất khả kháng và phân rã giá trị thương hiệu}
+
+Từ 8 cặp xe giống hệt nhau trên toàn bộ 24 biến dự báo trong tập huấn luyện (\path{results/req7_noise_floor_pairs.csv}), phương sai nội nhóm chứng minh sàn nhiễu ngẫu nhiên bất khả kháng là \textbf{\$1,393 RMSE} (tương đương $\sigma_{\text{floor}} = 0.0955$, khoảng $9.6\%$ sai số tương đối thang log).
+
+Thay \texttt{brand\_tier} bằng mô hình hỗn hợp đa tầng \texttt{nlme::lme} (\texttt{log(price) \textasciitilde{} log(X) + 1|carCompany}) kèm biến chuẩn hóa tỉ số nén nội nhiên liệu (\texttt{comp\_dev}) mang lại hai kết quả trực tiếp:
+
+\begin{enumerate}
+  \item Vượt toàn bộ 3 kiểm định giả định trên tập huấn luyện: \texttt{Shapiro-Wilk} $p = 0.571$, phương sai phần dư $p = 0.187$, tuyến tính $p = 0.374$ (Hình~\ref{fig:diag-repair}). Bản \texttt{Log-Log OLS} 15 tham số cũng đạt cả 3 kiểm định ($p = 0.931 / 0.080 / 0.051$) và kéo \texttt{adjusted\_GVIF} cực đại từ $9.45$ xuống $3.59$.
+  \item Phơi bày sai lệch của phân tầng \texttt{brand\_tier} cũ (Hình~\ref{fig:brand-eq} và Hình~\ref{fig:geely-quad}): giữ nguyên toàn bộ phần cứng, \texttt{bmw} hưởng phụ phí $+36.2\%$, \texttt{porsche} $+24.8\%$, \texttt{buick} $+22.2\%$, còn \texttt{jaguar} chỉ $+16.2\%$ (phần lớn giá \$35,000 của Jaguar đến từ động cơ V12 326 cu.in và trọng lượng gần 4,000 lb). Ngược lại, \texttt{peugeot} bị xếp nhầm vào \texttt{midrange} dù thực tế bán chiết khấu $-15.2\%$ so với xe cùng thông số.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{tikz/fig_variance_decomposition.pdf}
+  \caption{Phân rã phương sai $\log(\text{price})$ của Hierarchical LME: thông số vật lý giải thích $89.1\%$; trong $10.9\%$ còn lại, giá trị thương hiệu chiếm $62.6\%$ và phần dư nội hãng đã tiệm cận sàn nhiễu trùng $X$ (vẽ bằng TikZ).}
+  \label{fig:var-decomp}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{figures/req7_diagnostics_repair.png}
+  \caption{Sửa lỗi phương sai và dạng hàm: phần dư giãn hình quạt ở Baseline Raw OLS (trái) chuyển thành phân bố ổn định ở Hierarchical LME thang log-log (phải).}
+  \label{fig:diag-repair}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/req7_brand_equity.png}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/req7_bootstrap_stability.png}
+  \end{minipage}
+  \caption{Phụ phí thương hiệu thuần túy của 22 hãng từ LME (trái) và tỷ lệ ổn định dấu của 17 hệ số vật lý qua 200 lần cluster-bootstrap (phải).}
+  \label{fig:brand-eq}
+\end{figure}
+
+\subsection{Kết hợp đa họ không rò rỉ, LOBO-CV và khoảng dự báo Conformal 95\%}
+
+Kết hợp trọng số cố định của 3 họ mô hình bổ trợ nhau (không dùng \texttt{brand\_tier}): 40\% Hierarchical LME + 30\% Hierarchical GAM-Gamma (\texttt{mgcv::gam}, spline mượt + \texttt{s(carCompany, bs="re")}) + 30\% Random Forest với tỉ số vật lý (\texttt{power\_to\_weight}, \texttt{specific\_output}):
+
+\begin{enumerate}
+  \item Trên $5\times 3$ CV (492 lượt đánh giá, Hình~\ref{fig:cv-comp}): Leak-Free Ensemble đạt \textbf{RMSE \$1,917}, \textbf{MAE \$1,324}, $R^2 = 0.944$, $\text{RMSLE} = 0.130$, giảm $-\$312$ RMSE ($-14.0\%$) so với Baseline OLS và vượt cả Baseline Ridge có hardcode tier (\$1,953).
+  \item Trên 41 xe Holdout (Bảng~\ref{tab:holdout}): xếp hạng \#1/10 với \textbf{RMSE \$2,365} ($-11.0\%$ vs OLS, $-15.5\%$ vs Ridge), là mô hình duy nhất đạt $R^2 \ge 0.900$. Hiệu RMSE cặp cluster-bootstrap 95\% so với Baseline OLS là $[-\$549, +\$101]$ và so với Ridge là $[-\$905, +\$69]$.
+  \item Trên 5-Fold LOBO-CV (khởi đầu lạnh cho hãng mới như Geely-Auto): khi vắng hãng hoàn toàn, sai số tăng gần gấp đôi do mất $62.6\%$ phương sai brand equity. \texttt{RF-Raw + Physics (Brand-Free)} dẫn đầu nhóm không rò rỉ với \textbf{LOBO RMSE \$3,986} (vượt Baseline Brand-Free RF \$4,051).
+  \item Hiệu chỉnh Conformal trên phần dư log out-of-fold ($q_{0.95} = 0.254$, biên nhân $[-22.4\%, +28.9\%]$) đồng thời tăng độ phủ và thu hẹp bề rộng khoảng dự báo gần 29\% (Bảng~\ref{tab:conformal} và Hình~\ref{fig:pi-comp}).
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\sffamily\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Phương pháp khoảng dự báo 95\%} & \textbf{Phủ CV} & \textbf{Rộng TV (CV)} & \textbf{Phủ Holdout} & \textbf{Rộng TV (Holdout)} \\
+\midrule
+Baseline Raw OLS 95\% PI (tham số) & 91.5\% & \$7,556 & 90.2\% (37/41) & \$7,080 \\
+\rowcolor{accenttint}
+\textbf{Req 7 Ensemble 95\% Log-Conformal PI} & \textbf{95.7\%} & \textbf{\$5,504 ($-27.2\%$)} & \textbf{92.7\% (38/41)} & \textbf{\$5,032 ($-28.9\%$)} \\
+\bottomrule
+\end{tabular}
+\caption{So sánh độ phủ thực nghiệm và bề rộng trung vị của khoảng dự báo 95\% trên CV và holdout.}
+\label{tab:conformal}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\linewidth]{figures/cv_comparison.png}
+  \caption{So sánh $5\times 3$ CV RMSE giữa nhóm mô hình Baseline (xám) và Yêu cầu 7 (đỏ đất) cùng sàn nhiễu bất khả kháng ($\approx \$1,393$).}
+  \label{fig:cv-comp}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{figures/prediction_intervals.png}
+  \caption{Khoảng dự báo 95\% trên 41 xe validation: Raw OLS phình rộng ở xe rẻ và hụt ở xe sang (trái); Log-Conformal co giãn theo tầm giá (phải).}
+  \label{fig:pi-comp}
+\end{figure}
+
+\subsection{Bản đồ định vị thị trường Mỹ và ma trận giá Geely-Auto}
+
+Đặt 22 hãng xe hiện hữu lên bản đồ hai chiều (khối lượng khung gầm trung bình $\times$ phụ phí thương hiệu thuần túy, Hình~\ref{fig:geely-quad}) cho thấy vùng gia nhập tối ưu của Geely-Auto nằm gọn giữa nhóm phổ thông Nhật và nhóm trung cấp châu Âu. Bảng~\ref{tab:geely} mô phỏng giá mục tiêu cho 5 cấu hình đề xuất dưới 3 kịch bản định vị thương hiệu trích từ phân vị thực nghiệm của 22 hãng ($-11.0\%$, $0\%$, $+15.9\%$):
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{tikz/fig_geely_strategy_quadrant.pdf}
+  \caption{Bản đồ định vị 22 hãng xe tại Mỹ theo trọng lượng trung bình (\texttt{curbweight}) và phụ phí thương hiệu LME cùng vùng gia nhập đề xuất cho Geely-Auto (vẽ bằng TikZ/PGFPlots từ dữ liệu thực).}
+  \label{fig:geely-quad}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\sffamily\footnotesize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}lrrrrc@{}}
+\toprule
+\textbf{Cấu hình Geely-Auto} & \textbf{Value ($-11\%$)} & \textbf{Neutral ($0\%$)} & \textbf{Premium ($+15.9\%$)} & \textbf{RF BF} & \textbf{Biên 95\% (Neutral)} \\
+\midrule
+1. Compact Value Sedan & \$10,215 & \$11,480 & \$13,305 & \$10,345 & [\$8,904, \$14,801] \\
+2. Compact Hatchback & \$8,547 & \$9,606 & \$11,133 & \$8,901 & [\$7,451, \$12,385] \\
+\rowcolor{accenttint}
+\textbf{3. Midsize Turbo Sedan} & \textbf{\$13,856} & \textbf{\$15,573} & \textbf{\$18,048} & \textbf{\$15,614} & \textbf{[\$12,079, \$20,078]} \\
+4. Near-Luxury RWD 6-Cyl & \$18,469 & \$20,757 & \$24,056 & \$17,587 & [\$16,100, \$26,762] \\
+5. Flagship Grand Tourer & \$24,093 & \$27,078 & \$31,382 & \$33,023 & [\$21,003, \$34,911] \\
+\bottomrule
+\end{tabular}
+\caption{Ma trận định giá đối chứng cho 5 mẫu xe Geely-Auto tại Mỹ kèm đối chiếu mô hình phi tham số Brand-Free (RF BF).}
+\label{tab:geely}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/req7_geely_scenarios.png}
+  \caption{Khung giá mục tiêu tại thị trường Mỹ cho 5 cấu hình Geely-Auto theo 3 vị thế thương hiệu và biên Conformal 95\%.}
+  \label{fig:geely-mat}
+\end{figure}
+
+% ============================================================================
+\section{Kiến trúc mã nguồn, tái lập và giới hạn}
+% ============================================================================
+
+Mã nguồn R được tổ chức theo nguyên tắc module sâu với giao diện hẹp: \texttt{R/data.R} (hợp đồng dữ liệu và chia nhóm), \texttt{R/preprocessing.R} (mã hóa nội fold, biến đổi vật lý thuần $X$ và lọc biến hằng cho LOBO-CV), \texttt{R/models.R} (baseline), \texttt{R/advanced\_models.R} (toàn bộ động cơ Yêu cầu 7), \texttt{R/evaluation.R} (chấm điểm holdout và kiểm định thống nhất) và \texttt{R/plots.R} (12 biểu đồ chuẩn biên tập). Toàn bộ 14 phép kiểm thử bất biến trong \texttt{tests/test\_pipeline.R} đều vượt qua, môi trường Python (\texttt{uv.lock}) và R (\texttt{renv.lock}) đã đồng bộ hoàn toàn. Kho lưu trữ công khai đầy đủ mã nguồn, dữ liệu sạch, kết quả CSV/RDS và nguồn LaTeX/TikZ được đặt tại \url{https://github.com/khang3004/hcmus-statistical-modeling-ex2-car-price}.
+
+Giới hạn cần lưu ý trước khi áp dụng thương mại: bộ dữ liệu 205 xe phản ánh cấu trúc thị trường ô tô truyền thống (chưa có xe điện, hybrid hay gói an toàn ADAS), và cỡ mẫu holdout $n = 41$ làm khoảng tin cậy bootstrap cho hiệu RMSE từng cặp còn rộng do 2 xe ngoại lệ đuôi cao (\texttt{BMW \#17} và \texttt{Mazda \#67}). Chạy lại toàn bộ quy trình tái lập từ gốc bằng lệnh:
+
+\begin{tcolorbox}[colback=ink, colframe=ink, coltext=paper, arc=4pt, left=10pt, right=10pt, top=8pt, bottom=8pt, fontupper=\ttfamily\footnotesize]
+.venv/bin/python 00\_preprocess.py \&\& \\
+Rscript 01\_model\_selection.R \&\& Rscript 02\_evaluate\_baseline.R \&\& \\
+Rscript 03\_advanced\_improvements.R \&\& Rscript tests/test\_pipeline.R \&\& \\
+xelatex report.tex \&\& xelatex report.tex
+\end{tcolorbox}
+
+\end{document}

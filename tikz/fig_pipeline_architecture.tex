@@ -1,0 +1,97 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage{fontspec}
+\usepackage{amsmath}
+\setsansfont{Helvetica Neue}
+\setmonofont{IBM Plex Mono}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+
+\definecolor{ink}{HTML}{1F2429}
+\definecolor{slate}{HTML}{3E627C}
+\definecolor{accent}{HTML}{B24E38}
+\definecolor{sage}{HTML}{3A725E}
+\definecolor{muted}{HTML}{5F6B76}
+\definecolor{paper}{HTML}{FCFBF9}
+\definecolor{tintblue}{HTML}{EEF3F7}
+\definecolor{tintsage}{HTML}{EDF5F1}
+\definecolor{tintred}{HTML}{FBF1EE}
+\definecolor{hairline}{HTML}{CBD4DC}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\sffamily\small,
+  box/.style={
+    rectangle, rounded corners=4pt, draw=slate, line width=0.9pt,
+    fill=white, text=ink, align=center, inner sep=6pt,
+    minimum height=11mm, text width=31mm
+  },
+  stage/.style={
+    rectangle, rounded corners=4pt, draw=slate, line width=1pt,
+    fill=tintblue, text=ink, align=center, inner sep=6pt,
+    minimum height=12mm, text width=34mm
+  },
+  lockbox/.style={
+    rectangle, rounded corners=4pt, draw=accent, line width=1.2pt,
+    fill=tintred, text=ink, align=center, inner sep=6pt,
+    minimum height=12mm, text width=38mm
+  },
+  finalbox/.style={
+    rectangle, rounded corners=4pt, draw=sage, line width=1.1pt,
+    fill=tintsage, text=ink, align=center, inner sep=6pt,
+    minimum height=12mm, text width=38mm
+  },
+  arr/.style={-{Stealth[length=2.3mm]}, line width=0.9pt, draw=ink},
+  darr/.style={-{Stealth[length=2.3mm]}, line width=0.9pt, dashed, draw=accent},
+  lbl/.style={font=\sffamily\scriptsize, text=muted}
+]
+
+% Row 1: Ingestion and Group-Aware Partition
+\node[box] (raw) {\textbf{Car\_Price.xls}\\{\scriptsize 205 xe $\times$ 26 biến}};
+\node[stage, right=10mm of raw] (prep) {\textbf{00\_preprocess.py}\\{\scriptsize 22 hãng chuẩn, 0 NA}};
+\node[stage, right=10mm of prep] (grp) {\textbf{197 nhóm X}\\{\scriptsize Chia 80/20 phân tầng}};
+
+% Row 2: Training sandbox vs Locked Holdout (generous horizontal separation)
+\node[stage, below=18mm of prep, xshift=-2mm, text width=44mm] (train) {\textbf{Training (164 xe, 80\%)}\\{\scriptsize EDA, chọn biến, tinh chỉnh}};
+\node[lockbox, right=30mm of train] (val) {\textbf{Holdout khóa (41 xe, 20\%)}\\{\scriptsize Không trùng nhóm X}};
+
+% Row 3: Internal CV loops inside training
+\node[box, below=13mm of train, xshift=-23mm, text width=34mm] (cv) {\textbf{5$\times$3 Group CV}\\{\scriptsize 15 fold, 492 OOF}};
+\node[box, below=13mm of train, xshift=23mm, text width=34mm] (lobo) {\textbf{5-Fold LOBO-CV}\\{\scriptsize Khởi đầu lạnh Geely}};
+
+% Row 4: Modeling stages inside training
+\node[stage, below=13mm of cv, text width=36mm] (base) {\textbf{Baseline (YC 3--6)}\\{\scriptsize OLS AIC, Ridge, RF}};
+\node[finalbox, below=13mm of lobo, text width=38mm] (req7) {\textbf{Cải tiến (YC 7)}\\{\scriptsize LME, GAM, RF, Conformal}};
+
+% Right column: Single holdout opening + invariant tests
+\node[finalbox] (eval) at (val |- req7) {\textbf{Mở Holdout 1 lần}\\{\scriptsize RMSE \$2,365 · $R^2 = 0.900$}};
+\node[box, below=14mm of eval, draw=sage, fill=white, text width=38mm] (tests) {\textbf{14 kiểm thử bất biến}\\{\scriptsize 0 rò rỉ · 3/3 giả định đạt}};
+
+% Grouping frame for training-only sandbox with clear header space above
+\begin{scope}[on background layer]
+  \node[rounded corners=6pt, draw=hairline, dashed, line width=0.9pt, fill=paper,
+        inner xsep=10pt, inner ysep=10pt, fit=(train)(cv)(lobo)(base)(req7)] (sandbox) {};
+\end{scope}
+\node[lbl, anchor=south west, fill=white, inner sep=2pt] at ($(sandbox.north west)+(1mm,1mm)$)
+  {Môi trường huấn luyện (khóa Holdout)};
+
+% Arrows
+\draw[arr] (raw) -- (prep);
+\draw[arr] (prep) -- (grp);
+\draw[arr] (grp.south) -- ++(0,-6mm) -| (train.north);
+\draw[darr] (grp.south) -- ++(0,-6mm) -| (val.north);
+
+\draw[arr] (train.south) -- ++(0,-4.5mm) -| (cv.north);
+\draw[arr] (train.south) -- ++(0,-4.5mm) -| (lobo.north);
+\draw[arr] (cv) -- (base);
+\draw[arr] (lobo) -- (req7);
+\draw[arr] (cv.south east) -- (req7.north west);
+
+% Clean non-crossing routes to Holdout evaluation
+\draw[arr] (req7.east) -- (eval.west);
+\draw[arr] (base.south) -- ++(0,-7mm) -| ($(eval.south west)+(8mm,0)$);
+\draw[darr] (val.south) -- node[right=2mm, lbl, align=left] {Mở khóa\\1 lần cuối} (eval.north);
+\draw[arr] (eval.south) -- (tests.north);
+
+\end{tikzpicture}
+\end{document}

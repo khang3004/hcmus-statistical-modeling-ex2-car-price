@@ -1,0 +1,104 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage{fontspec}
+\usepackage{amsmath}
+\setsansfont{Helvetica Neue}
+\setmonofont{IBM Plex Mono}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning}
+
+\definecolor{ink}{HTML}{1F2429}
+\definecolor{slate}{HTML}{3E627C}
+\definecolor{accent}{HTML}{B24E38}
+\definecolor{sage}{HTML}{3A725E}
+\definecolor{muted}{HTML}{5F6B76}
+\definecolor{gridc}{HTML}{E3E7EB}
+\definecolor{corridor}{HTML}{E6F2EC}
+
+\begin{document}
+\begin{tikzpicture}[font=\sffamily\small]
+\begin{axis}[
+  width=13.6cm,
+  height=8.6cm,
+  xmin=1620, xmax=4280,
+  ymin=-22, ymax=42,
+  xlabel={Trọng lượng không tải trung bình của hãng, \texttt{curbweight} (lb)},
+  ylabel={Phụ phí thương hiệu thuần túy, LME (\%)},
+  xtick={1800,2200,2600,3000,3400,3800,4200},
+  ytick={-20,-10,0,10,20,30,40},
+  grid=major,
+  major grid style={dotted, gridc, line width=0.6pt},
+  axis lines=left,
+  axis line style={ink, line width=0.8pt},
+  tick label style={font=\sffamily\footnotesize, text=muted},
+  label style={font=\sffamily\small, text=ink},
+  clip=false
+]
+
+% Zero brand-equity reference line and midsize weight reference
+\draw[dashed, muted, line width=0.7pt] (axis cs:1620,0) -- (axis cs:4280,0);
+\draw[dashed, gridc, line width=0.7pt] (axis cs:2750,-22) -- (axis cs:2750,42);
+
+% Geely-Auto recommended US entry corridor (Midsize Turbo Sedan: 2520-2980 lb, -11% to +1%)
+\fill[corridor, draw=sage, line width=1pt, dashed]
+  (axis cs:2520,-11.5) rectangle (axis cs:2980,1.5);
+\node[font=\sffamily\scriptsize\bfseries, text=sage, align=center]
+  at (axis cs:2750,-5.0) {Geely-Auto\\{\tiny \$13.9k--\$15.6k}};
+
+% Luxury / positive brand equity group
+\addplot[only marks, mark=*, mark size=2.6pt, color=accent] coordinates {
+  (2891, 36.23)
+  (2891, 24.76)
+  (3718, 22.16)
+  (4027, 16.17)
+  (2759, 14.32)
+  (2640, 11.21)
+  (2733, 4.29)
+};
+
+% Value / neutral / discounted brand equity group (15 brands; total 7 + 15 = 22 brands)
+\addplot[only marks, mark=*, mark size=2.5pt, color=slate] coordinates {
+  (1757, 2.28)
+  (2065, 0.47)
+  (3031, -1.73)
+  (2315, -3.21)
+  (2280, -3.29)
+  (2910, -4.94)
+  (2491, -5.44)
+  (2324, -5.71)
+  (2477, -10.12)
+  (2520, -10.72)
+  (2186, -11.10)
+  (2290, -11.81)
+  (2359, -12.67)
+  (3214, -15.17)
+  (2272, -16.27)
+};
+
+% Clean, non-overlapping direct labels
+\node[font=\sffamily\scriptsize\bfseries, text=accent, anchor=west] at (axis cs:2930,36.2) {BMW (+36.2\%)};
+\node[font=\sffamily\scriptsize, text=accent, anchor=west] at (axis cs:2930,24.8) {Porsche (+24.8\%)};
+\node[font=\sffamily\scriptsize, text=accent, anchor=south] at (axis cs:3718,23.8) {Buick (+22.2\%)};
+\node[font=\sffamily\scriptsize, text=accent, anchor=north] at (axis cs:4027,14.5) {Jaguar (+16.2\%)};
+\node[font=\sffamily\scriptsize, text=accent, anchor=west] at (axis cs:2795,14.5) {Audi (+14.3\%)};
+\node[font=\sffamily\scriptsize, text=accent, anchor=east] at (axis cs:2600,11.2) {Alfa-Romeo};
+\node[font=\sffamily\scriptsize, text=accent, anchor=west] at (axis cs:2770,4.8) {Saab};
+
+\node[font=\sffamily\scriptsize, text=slate, anchor=south] at (axis cs:1780,3.8) {Chevrolet};
+\node[font=\sffamily\scriptsize, text=slate, anchor=south] at (axis cs:2065,2.2) {Honda (+0.5\%)};
+\node[font=\sffamily\scriptsize, text=slate, anchor=west] at (axis cs:3070,-1.7) {Volvo (-1.7\%)};
+\node[font=\sffamily\scriptsize, text=slate, anchor=east] at (axis cs:2235,-2.5) {Mazda};
+\node[font=\sffamily\scriptsize, text=slate, anchor=east] at (axis cs:2140,-11.0) {Dodge};
+\node[font=\sffamily\scriptsize, text=slate, anchor=east] at (axis cs:2225,-16.4) {Mitsubishi (-16.3\%)};
+\draw[slate, line width=0.5pt] (axis cs:2477,-10.12) -- (axis cs:2555,-15.5);
+\node[font=\sffamily\scriptsize, text=slate, anchor=north] at (axis cs:2575,-15.5) {Toyota (-10.1\%)};
+\node[font=\sffamily\scriptsize\bfseries, text=slate, anchor=west] at (axis cs:3255,-15.2) {Peugeot (-15.2\%, nặng nhưng bán rẻ)};
+
+% Uncluttered corner labels
+\node[font=\sffamily\scriptsize, text=muted, anchor=north west] at (axis cs:1660,41) {Phụ phí thương hiệu dương (>0\%)};
+\node[font=\sffamily\scriptsize, text=muted, anchor=south east] at (axis cs:4240,-21.0) {Định vị giá trị / chiết khấu (<0\%)};
+
+\end{axis}
+\end{tikzpicture}
+\end{document}
