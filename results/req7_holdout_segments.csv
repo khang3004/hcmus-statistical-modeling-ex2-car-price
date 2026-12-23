@@ -1,0 +1,13 @@
+"model","segment","n","MAE","bias_predicted_minus_actual"
+"Baseline Primary OLS","Budget price",14,693.761604583873,333.173953403648
+"Baseline Primary OLS","Middle price",12,1444.28936465277,20.1181395208688
+"Baseline Primary OLS","High price",15,2614.68615586575,-2158.15865162659
+"Baseline Ridge Champion","Budget price",14,699.878682180428,536.685355110205
+"Baseline Ridge Champion","Middle price",12,1252.92139017099,491.445587722042
+"Baseline Ridge Champion","High price",15,2780.34078526439,-2521.80440557683
+"Req 7 Hierarchical LME","Budget price",14,535.665157585614,307.494460673539
+"Req 7 Hierarchical LME","Middle price",12,1111.52752630816,138.553983524368
+"Req 7 Hierarchical LME","High price",15,2707.4591659727,-2321.94038760821
+"Req 7 Leak-Free Ensemble","Budget price",14,546.580286201152,311.17160015532
+"Req 7 Leak-Free Ensemble","Middle price",12,1051.75671352244,292.518836014142
+"Req 7 Leak-Free Ensemble","High price",15,2771.25129793051,-2430.75425345228

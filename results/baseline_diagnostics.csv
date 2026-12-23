@@ -1,0 +1,4 @@
+"test","statistic","p_value","null","note"
+"Shapiro-Wilk",0.982905769720164,0.0408605745095055,"Normal residual distribution",""
+"Breusch-Pagan (studentized)",42.8909780090482,0.0198307496511544,"Constant error variance",""
+"Ramsey RESET",11.6763429390911,2.10287074166625e-05,"No detected omitted nonlinear fitted-value terms",""

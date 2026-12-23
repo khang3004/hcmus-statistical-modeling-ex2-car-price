@@ -1,0 +1,4 @@
+"role","candidate_id","n","rmse","mae","r2"
+"Baseline Brand-Free RF","Random forest|none_factor_5|raw||||0.25|3",164,4050.5266090926,2592.45037044342,0.748816311011161
+"Baseline CV Champion (Ridge)","Elastic net|tier_factor_8|log||0|0.184784979742||",164,3297.9689502505,1931.40249468109,0.833481848806354
+"Baseline Primary OLS","Selected OLS|tier_factor_8|raw|AIC||||",164,3169.59761773947,2038.01605554888,0.846192781293524

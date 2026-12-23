@@ -1,0 +1,5 @@
+"role","candidate_id","family","config_id","response","criterion","alpha","ratio","mtry_fraction","nodesize","cv_rmse","cv_mae","cv_r2","repeat_rmse_sd","median_complexity","assessment_count","folds"
+"Primary explanatory OLS","Selected OLS|tier_factor_8|raw|AIC||||","Selected OLS","tier_factor_8","raw","AIC",,,,,2229.24316376555,1592.62935704137,0.923917750926561,109.937716814073,18,492,15
+"Predictive CV champion","Elastic net|tier_factor_8|log||0|0.184784979742||","Elastic net","tier_factor_8","log","",0,0.184784979742229,,,1952.51321571694,1410.69209147323,0.941634471884747,61.402398172586,40,492,15
+"Best regularized/nonlinear challenger","Elastic net|tier_factor_8|log||0|0.184784979742||","Elastic net","tier_factor_8","log","",0,0.184784979742229,,,1952.51321571694,1410.69209147323,0.941634471884747,61.402398172586,40,492,15
+"Brand-free transfer challenger","Random forest|none_factor_5|raw||||0.25|3","Random forest","none_factor_5","raw","",,,0.25,3,2185.70689143693,1484.59491389461,0.926860447552503,154.233324453604,40,492,15

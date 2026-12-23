@@ -1,0 +1,13 @@
+"model","segment","n","MAE","bias_predicted_minus_actual"
+"Baseline Primary OLS (tier_factor_8, raw, AIC)","Budget price",14,693.761604583873,333.173953403648
+"Baseline Primary OLS (tier_factor_8, raw, AIC)","Middle price",12,1444.28936465277,20.1181395208688
+"Baseline Primary OLS (tier_factor_8, raw, AIC)","High price",15,2614.68615586575,-2158.15865162659
+"Baseline CV Champion (Ridge, tier_factor_8, log)","Budget price",14,699.878682180428,536.685355110205
+"Baseline CV Champion (Ridge, tier_factor_8, log)","Middle price",12,1252.92139017099,491.445587722042
+"Baseline CV Champion (Ridge, tier_factor_8, log)","High price",15,2780.34078526439,-2521.80440557683
+"Baseline RF Champion (tier_factor_5, raw)","Budget price",14,594.596079070731,357.124889750131
+"Baseline RF Champion (tier_factor_5, raw)","Middle price",12,1222.81124678331,466.080332100769
+"Baseline RF Champion (tier_factor_5, raw)","High price",15,2740.09579135803,-2674.82998395062
+"Baseline Brand-Free RF (none_factor_5, raw)","Budget price",14,609.210577312237,353.471650630452
+"Baseline Brand-Free RF (none_factor_5, raw)","Middle price",12,1286.59186122134,540.676352182539
+"Baseline Brand-Free RF (none_factor_5, raw)","High price",15,2733.54488112875,-2555.20255520282

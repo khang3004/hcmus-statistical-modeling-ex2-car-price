@@ -1,0 +1,6 @@
+"candidate_id","family","config_id","response","criterion","alpha","ratio","mtry_fraction","nodesize","cv_rmse","cv_mae","cv_r2","repeat_rmse_sd","median_complexity","assessment_count","folds"
+"Elastic net|tier_factor_8|log||0|0.184784979742||","Elastic net","tier_factor_8","log","",0,0.184784979742229,,,1952.51321571694,1410.69209147323,0.941634471884747,61.402398172586,40,492,15
+"Random forest|tier_factor_5|raw||||0.25|3","Random forest","tier_factor_5","raw","",,,0.25,3,2018.25540487324,1380.67725301676,0.937637903964026,169.756670544545,42,492,15
+"Selected OLS|tier_factor_8|raw|AIC||||","Selected OLS","tier_factor_8","raw","AIC",,,,,2229.24316376555,1592.62935704137,0.923917750926561,109.937716814073,18,492,15
+"Engine-size OLS|baseline|raw|||||","Engine-size OLS","baseline","raw","",,,,,3883.62514156874,2858.12929130505,0.769089828839723,13.7221690571257,2,492,15
+"Mean|baseline|raw|||||","Mean","baseline","raw","",,,,,8096.36346991248,5977.36507629609,-0.00357179872733426,17.9058697553091,1,492,15

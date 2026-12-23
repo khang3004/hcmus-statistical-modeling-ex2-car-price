@@ -1,0 +1,4 @@
+"test","statistic","p_value","null"
+"Shapiro-Wilk (LME residuals)",0.992640224713682,0.570866188775804,"Normal residual distribution"
+"Heteroscedasticity (res^2 ~ poly(fitted, 2))",1.69467333166482,0.186918647908226,"Constant residual variance"
+"Nonlinearity (res ~ poly(fitted, 3))",1.04465582872041,0.374480179141427,"No omitted nonlinear fitted-value terms"
